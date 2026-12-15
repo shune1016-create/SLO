@@ -16,4 +16,9 @@
 | `/archive/` | 기출문제 |
 | `/winners/` | 역대 수상자 |
 | `/stats/` | 대회 통계 |
+| `/register/` | 참가 신청 안내 |
+| `/my/` | 내 정보 (구글 로그인, 신청, 수험번호) |
+| `/exam/` | 온라인 응시 |
 | `/verify/` | 상장 진위 확인 |
+
+신청·응시 서버는 `apps-script/` 에 있고, 설치 방법은 `apps-script/SETUP.md` 에 있습니다.

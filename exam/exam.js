@@ -1,26 +1,10 @@
 (() => {
-const API = (new URLSearchParams(location.search).get('api')) || SLO.examApi;
+const A = SLOAuth, ERR = A.ERR;
 const $ = id => document.getElementById(id);
 const LS = 'slo-exam:';
-let S = null;           // 로그인 상태 {id, code, deadline, end, problems, closed}
+let S = null;           // 응시 상태 {no, deadline, end, problems, ...}
 let skew = 0;           // 서버 시각 - 내 시각
-let dirty = false, saving = false, saveTimer = null, lastSaved = 0;
-const ERR = {
-  bad_login: '수험번호나 인증코드가 맞지 않아요.',
-  locked: '여러 번 틀려서 잠시 잠겼어요. 15분 뒤에 다시 시도하세요.',
-  not_started: '아직 시험 시간이 아니에요.',
-  closed: '마감 시간이 지나 저장할 수 없어요.',
-  no_id: '수험번호를 넣어 주세요.',
-  network: '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.',
-  no_api: '응시 서버가 아직 연결되지 않았어요.'
-};
-async function call(action, body = {}) {
-  if (!API) return { ok: false, error: 'no_api' };
-  try {
-    const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ action }, body)) });
-    return await r.json();
-  } catch (e) { return { ok: false, error: 'network' }; }
-}
+let dirty = false, saving = false, saveTimer = null;
 const now = () => Date.now() + skew;
 const kst = ms => new Date(ms).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit' });
 const hms = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(x => String(x).padStart(2, '0')).join(':'); };
@@ -30,30 +14,33 @@ const c0 = SLO.contests[0];
 $('ttl').textContent = c0.name + ' 응시';
 $('probs').innerHTML = Array.from({ length: c0.problemCount || 6 }, (_, i) =>
   `<div class="card prob locked"><div class="body"><div class="ph"><h3>문제 #${i + 1}</h3></div><div class="fake"></div></div></div>`).join('');
-call('status').then(r => {
+A.call('status').then(r => {
   if (!r.ok) { if (r.error === 'no_api') $('window').textContent = ERR.no_api; return; }
   skew = r.now - Date.now();
   $('window').textContent = `시험 시간: ${kst(r.start)} ~ ${kst(r.end)}`;
 });
 
-// 저장된 입장 정보로 자동 입장 (새로고침 대비)
-const saved = JSON.parse(sessionStorage.getItem(LS + 'login') || 'null');
-if (saved) { $('qid').value = saved.id; $('qcode').value = saved.code; login(); }
-$('lf').onsubmit = e => { e.preventDefault(); login(); };
+// 로그인돼 있으면 바로 입장 시도, 아니면 구글 로그인 버튼
+function showLogin(msg) {
+  $('login').style.display = '';
+  $('err').textContent = msg || '';
+  A.signIn($('gbtn'), () => enter(), m => $('err').textContent = m);
+}
+if (A.get()) enter(); else showLogin();
 
-async function login() {
-  const id = $('qid').value.trim().toUpperCase(), code = $('qcode').value.trim().toUpperCase();
-  $('err').textContent = ''; $('go').disabled = true; $('go').textContent = '확인 중…';
-  const r = await call('login', { id, code });
-  $('go').disabled = false; $('go').textContent = '입장';
+async function enter() {
+  $('err').textContent = '확인 중…';
+  const r = await A.authed('exam');
   if (!r.ok) {
-    $('err').textContent = ERR[r.error] || '문제가 생겼어요. 잠시 뒤에 다시 시도해 주세요.';
-    if (r.error === 'not_started' && r.start) $('err').textContent += ` 시작: ${kst(r.start)}`;
+    if (r.error === 'session') return showLogin(ERR.session);
+    let m = ERR[r.error] || '문제가 생겼어요. 잠시 뒤에 다시 시도해 주세요.';
+    if (r.error === 'not_started' && r.start) m += ` 시작: ${kst(r.start)}`;
+    if (r.error === 'not_registered') m += ' <a href="../my/">내 정보로 가기</a>';
+    $('login').style.display = ''; $('gbtn').innerHTML = ''; $('err').innerHTML = m;
     return;
   }
-  sessionStorage.setItem(LS + 'login', JSON.stringify({ id, code }));
   skew = r.now - Date.now();
-  S = Object.assign(r, { id, code });
+  S = r; S.id = r.no;
   open();
 }
 
@@ -64,7 +51,7 @@ function setLocal(o) { localStorage.setItem(LS + S.id, JSON.stringify(o)); }
 function open() {
   $('login').style.display = 'none';
   $('sub').textContent = S.name ? `${S.name} 님, 행운을 빌어요.` : '행운을 빌어요.';
-  $('who').textContent = S.id;
+  $('who').textContent = '수험번호 ' + S.no;
   $('bar').classList.add('on');
   // 서버 답 + 이 기기 답 합치기 (이 기기 쪽이 더 최신일 수 있음)
   const loc = local(), ans = Object.assign({}, S.answers || {}, loc.answers || {});
@@ -96,7 +83,7 @@ function open() {
 async function loadPages() {
   for (const p of S.problems) for (let i = 0; i < p.pages; i++) {
     const el = $(`pg${p.no}_${i}`);
-    const r = await call('problem', { id: S.id, code: S.code, no: p.no, page: i });
+    const r = await A.authed('problem', { no: p.no, page: i });
     if (r.ok) { const img = new Image(); img.alt = `문제 #${p.no} ${i + 1}쪽`; img.src = `data:${r.mime};base64,${r.data}`; el.replaceWith(img); }
     else el.textContent = '문제를 불러오지 못했어요. 새로고침해 주세요.';
   }
@@ -114,15 +101,16 @@ async function save(final) {
   if (saving) { if (final) setTimeout(() => save(true), 500); return; }
   saving = true;
   $('saveState').textContent = final ? '제출하는 중…' : '서버에 저장하는 중…';
-  const r = await call('save', { id: S.id, code: S.code, answers: collect(), final });
+  const r = await A.authed('save', { answers: collect(), final });
   saving = false;
   if (r.ok) {
-    dirty = false; lastSaved = r.savedAt;
+    dirty = false;
     $('saveState').textContent = `서버 저장됨 ${new Date(r.savedAt).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul' })}`;
     if (final) { S.submitted = true; showDone(r.savedAt); }
   } else {
     $('saveState').textContent = '⚠ ' + (ERR[r.error] || '저장 실패') + (r.error === 'network' ? ' (이 기기에는 남아 있어요)' : '');
     if (r.error === 'closed') lockAll();
+    if (r.error === 'session') { $('saveState').textContent = '⚠ 로그인이 만료되었어요. 답은 이 기기에 남아 있어요. 새로고침해서 다시 로그인해 주세요.'; }
   }
   return r;
 }

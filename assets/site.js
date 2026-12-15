@@ -11,13 +11,14 @@ nav.innerHTML = `<div class="wrap">
   <a class="brand" href="${R}"><img src="${R}assets/img/slo_logo_white.png" alt=""><span>SLO<br><small>Stelo Linguistics Olympiad</small></span></a>
   <button class="burger" aria-label="메뉴">☰</button>
   <nav class="menu">${MENU.map(([k,t]) => `<a href="${R}${k}/" class="${k===here?"on":""}">${t}</a>`).join("")}
-  <a class="verify" href="${R}verify/">상장 진위 확인</a></nav></div>`;
+  <a class="verify" href="${R}verify/">상장 진위 확인</a>
+  <a class="me" href="${R}my/">내 정보</a></nav></div>`;
 document.body.prepend(nav);
 nav.querySelector(".burger").onclick = () => nav.querySelector(".menu").classList.toggle("open");
 // footer
 const f = document.createElement("footer");
 f.innerHTML = `<div class="wrap"><img src="${R}assets/img/slo_logo_white.png" alt=""><img src="${R}assets/img/stelo_e_mark_white.png" alt="">
-  <div>스텔로 언어학 올림피아드 · Stelo Linguistics Olympiad<br>SLO Organizing Committee · at Stelo Naver Cafe</div>
+  <div>스텔로 언어학 올림피아드 · Stelo Linguistics Olympiad<br>SLO Organizing Committee · Stelo Community</div>
   <div class="r">© ${new Date().getFullYear()} SLO</div></div>`;
 document.body.append(f);
 

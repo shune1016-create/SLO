@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내 정보 · SLO</title>
+<meta name="description" content="스텔로 언어학 올림피아드(SLO) 공식 사이트 — 대회 안내, 연습문제, 기출문제, 역대 수상자, 통계, 상장 진위 확인">
+<meta property="og:title" content="내 정보 · SLO"><meta property="og:image" content="../assets/img/bg-wide.jpg">
+<link rel="icon" href="../assets/img/slo_logo_white.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head><body data-root="../" data-page="my">
+<div class="wrap page-head"><div class="eyebrow">My Page</div><h1>내 정보</h1><p id="sub">구글 계정으로 로그인하면 참가 신청을 하고 수험번호를 볼 수 있습니다.</p></div>
+<section style="padding-top:28px"><div class="wrap" id="main">
+  <div class="card login" id="loginCard"><h3>로그인</h3><p>따로 회원가입은 없습니다. 구글 계정으로 들어오세요.</p>
+    <div id="gbtn" style="margin-top:14px;min-height:44px"></div><div class="err" id="err"></div></div>
+</div></section>
+<script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/auth.js"></script>
+<script>
+(() => {
+const A = SLOAuth, c = SLO.contests[0];
+const ms = v => new Date(v).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+const day = v => new Date(v).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric' });
+const GRADES = ['초등학생', '중1', '중2', '중3', '고1', '고2', '고3', '대학생', '일반', '밝히지 않음'];
+let M = null;
+
+function showLogin(msg) {
+  main.innerHTML = `<div class="card login"><h3>로그인</h3><p>따로 회원가입은 없습니다. 구글 계정으로 들어오세요.</p>
+    <div id="gbtn" style="margin-top:14px;min-height:44px"></div><div class="err" id="err">${msg ? esc(msg) : ''}</div></div>`;
+  A.signIn(document.getElementById('gbtn'), r => render(r), m => document.getElementById('err').textContent = m);
+}
+
+function head() {
+  return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap"><span class="pill">${esc(M.email)}</span>
+    <button class="btn" id="out" style="padding:6px 12px;font-size:13px;margin-left:auto">로그아웃</button></div>`;
+}
+function bindOut() { document.getElementById('out').onclick = () => { A.signOut(); location.reload(); }; }
+
+function render(r) {
+  M = r;
+  if (!r.me) return r.regState === 'open' ? form() : notRegistered();
+  const p = r.me, now = r.now;
+  const exam = now < r.start ? `시험은 ${ms(r.start)}에 열려요 (D-${Math.ceil((r.start - now) / 864e5)}).`
+    : now <= r.end ? '지금 응시할 수 있어요.' : '시험이 끝났어요.';
+  sub.textContent = `${p.name} 님, ${c.name}에 신청되어 있어요.`;
+  main.innerHTML = head() + `
+  <div class="card"><div class="ticket">
+    <div><div class="no">수험번호</div><div class="big">${esc(p.no)}</div></div>
+    <dl class="info">
+      <dt>상태</dt><dd>${esc(p.state || '신청 완료')}${p.submitted ? ' · 답안 제출함' : ''}</dd>
+      <dt>이름 (상장)</dt><dd>${esc(p.name)}</dd>
+      <dt>카페 닉네임</dt><dd>${esc(p.nick)}</dd>
+      <dt>학년</dt><dd>${esc(p.grade || '-')}</dd>
+      <dt>명단 공개</dt><dd>${esc(p.publish)}</dd>
+      <dt>신청 시각</dt><dd>${p.at ? ms(p.at) : '-'}</dd>
+      ${p.cert ? `<dt>상장 번호</dt><dd><a href="../verify/?id=${encodeURIComponent(p.cert)}">${esc(p.cert)}</a></dd>` : ''}
+    </dl></div></div>
+  <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <div><h3 style="margin:0">응시</h3><p style="margin:2px 0 0">${exam}</p></div>
+    <div class="btns" style="margin:0 0 0 auto">
+      ${now >= r.start && now <= r.end ? '<a class="btn primary" href="../exam/">응시하러 가기</a>' : ''}
+      ${r.regState === 'open' ? '<button class="btn" id="edit">신청 정보 고치기</button>' : ''}
+    </div></div>`;
+  bindOut();
+  const e = document.getElementById('edit'); if (e) e.onclick = () => form(p);
+}
+
+function notRegistered() {
+  sub.textContent = '';
+  const msg = M.regState === 'before' ? `참가 신청은 ${ms(M.regStart)}에 열려요. 그때 다시 와 주세요.` : '신청 기간이 끝났어요. 신청 내역이 없어요.';
+  main.innerHTML = head() + emptyBox('아직 신청하지 않았어요', msg);
+  bindOut();
+}
+
+function form(p) {
+  p = p || {};
+  sub.textContent = `${c.name} 참가 신청서예요. 신청 기간: ${day(M.regStart)} – ${day(M.regEnd)}`;
+  const pub = p.publish || '닉네임만';
+  main.innerHTML = head() + `<div class="card"><h3>${p.no ? '신청 정보 고치기' : '참가 신청'}</h3>
+  <form class="form" id="f">
+    <div><label class="f">상장에 들어갈 이름 *</label><input class="in" name="name" maxlength="30" value="${esc(p.name || '')}" placeholder="실명 또는 쓰고 싶은 이름"></div>
+    <div><label class="f">스텔로 카페 닉네임 *</label><input class="in" name="nick" maxlength="30" value="${esc(p.nick || '')}"></div>
+    <div><label class="f">학년</label><select class="in" name="grade">${GRADES.map(g => `<option${g === p.grade ? ' selected' : ''}>${g}</option>`).join('')}</select></div>
+    <div><label class="f">수상하면 명단에 어떻게 실을까요?</label><div class="radios">
+      ${['이름 공개', '닉네임만', '비공개'].map(x => `<label><input type="radio" name="publish" value="${x}"${x === pub ? ' checked' : ''}>${x}</label>`).join('')}</div></div>
+    <label class="chk"><input type="checkbox" name="under14"${p.under14 ? ' checked' : ''}> 만 14세 미만이에요</label>
+    <label class="chk" id="gwrap" style="display:${p.under14 ? 'flex' : 'none'}"><input type="checkbox" name="guardian"${p.under14 ? ' checked' : ''}> 보호자(부모님 등)가 신청과 개인정보 수집에 동의했어요</label>
+    <div class="consent"><b>개인정보 수집·이용 안내</b><br>
+      수집 항목: 구글 계정 이메일, 상장용 이름, 카페 닉네임, 학년<br>
+      목적: 본인 확인, 응시, 결과 안내, 상장 발급 · 보관: 대회가 끝난 뒤 정해진 기간까지<br>
+      동의하지 않을 수 있지만, 동의하지 않으면 참가할 수 없어요.</div>
+    <label class="chk"><input type="checkbox" name="consent"${p.no ? ' checked' : ''}> 위 내용에 동의해요 *</label>
+    <div class="btns" style="margin-top:4px"><button class="btn primary" id="sb">${p.no ? '저장' : '신청하기'}</button>${p.no ? '<button type="button" class="btn" id="cancel">취소</button>' : ''}</div>
+    <div class="err" id="err"></div>
+  </form></div>`;
+  bindOut();
+  const f = document.getElementById('f');
+  f.under14.onchange = () => document.getElementById('gwrap').style.display = f.under14.checked ? 'flex' : 'none';
+  if (p.no) document.getElementById('cancel').onclick = () => render(M);
+  f.onsubmit = async ev => {
+    ev.preventDefault();
+    const b = document.getElementById('sb'); b.disabled = true; b.textContent = '보내는 중…';
+    const r = await A.authed('register', { form: {
+      name: f.name.value, nick: f.nick.value, grade: f.grade.value, publish: f.publish.value,
+      under14: f.under14.checked, guardian: f.guardian.checked, consent: f.consent.checked } });
+    b.disabled = false; b.textContent = p.no ? '저장' : '신청하기';
+    if (!r.ok) { if (r.error === 'session') return showLogin(A.ERR.session); document.getElementById('err').textContent = A.ERR[r.error] || '문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.'; return; }
+    render(Object.assign(r, { email: M.email }));
+  };
+}
+
+(async () => {
+  if (!A.get()) return showLogin();
+  main.innerHTML = '<div class="card"><p>불러오는 중…</p></div>';
+  const r = await A.authed('me');
+  if (r.ok) render(r); else showLogin(r.error === 'session' ? '' : (A.ERR[r.error] || ''));
+})();
+})();
+</script></body></html>

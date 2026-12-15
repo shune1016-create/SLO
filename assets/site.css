@@ -30,6 +30,9 @@ img{max-width:100%}
 .menu a:hover{color:var(--text);background:rgba(255,255,255,.06)}
 .menu a.on{color:var(--text);background:rgba(185,163,255,.14)}
 .menu a.verify{color:var(--gold);border:1px solid rgba(217,201,143,.4)}
+.menu a.me{background:var(--gold);color:#1a1724;font-weight:700;margin-left:4px}
+.menu a.me:hover{background:var(--gold);filter:brightness(1.08)}
+@media(min-width:861px){.menu a{padding:6px 9px;font-size:14.5px}}
 .burger{display:none;margin-left:auto;background:none;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 10px;font:inherit}
 @media(max-width:860px){
   .burger{display:block}
@@ -167,3 +170,22 @@ button.btn{cursor:pointer;font-family:inherit;color:inherit}
 .modal.on{display:flex}
 .modal .card{max-width:420px;width:100%}
 .done{border-color:rgba(143,227,168,.5)}
+
+/* my page / forms */
+.form{display:grid;gap:14px;margin-top:10px}
+.form label.f{display:block;font-size:14px;color:var(--dim);margin-bottom:6px}
+.form .in{text-transform:none;width:100%}
+.form select.in{appearance:none}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--dim);cursor:pointer}
+.chk input{margin-top:5px;accent-color:var(--gold);width:16px;height:16px;flex:none}
+.radios{display:flex;gap:8px;flex-wrap:wrap}
+.radios label{padding:8px 14px;border-radius:10px;border:1px solid var(--line);cursor:pointer;font-size:15px}
+.radios input{display:none}
+.radios label:has(input:checked){border-color:var(--gold);color:var(--gold);background:rgba(217,201,143,.08)}
+.consent{font-size:13px;color:var(--faint);background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:12px 14px;line-height:1.7}
+.ticket{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+@media(max-width:600px){.ticket{grid-template-columns:1fr;gap:14px}}
+.ticket .no{font-size:13px;letter-spacing:3px;color:var(--faint)}
+.ticket .big{font-size:64px;font-weight:700;letter-spacing:4px;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+dl.info{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0;font-size:15px}
+dl.info dt{color:var(--faint)}dl.info dd{margin:0}

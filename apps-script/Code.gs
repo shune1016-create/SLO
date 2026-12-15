@@ -1,94 +1,195 @@
 /**
- * SLO 온라인 응시 서버 (Google Apps Script)
+ * SLO 참가 신청 · 내 정보 · 온라인 응시 서버 (Google Apps Script)
  * ------------------------------------------------------------
- * 이 스크립트는 구글 시트에 붙어서 돌아갑니다. 문제 이미지는 본인 구글 드라이브에
- * 비공개로 두고, 응시자가 시험 시간 안에 수험번호·인증코드를 넣었을 때만 내려 줍니다.
- * 답안은 같은 시트의 "답안" 탭(최신본)과 "기록" 탭(모든 저장 이력)에 쌓입니다.
+ * 구글 시트에 붙어서 돌아갑니다. 참가자는 사이트에서 구글 계정으로 로그인하고,
+ * 이 스크립트가 구글 로그인 토큰을 확인한 뒤 자체 세션 토큰을 내어 줍니다.
+ * 문제 이미지는 본인 드라이브에 비공개로 두고, 시험 시간에 로그인한 신청자에게만 보냅니다.
  *
  * 설치 방법은 SETUP.md 를 보세요.
  */
 
-const TZ = 'Asia/Seoul';
 const SHEET = { CONFIG: '설정', PEOPLE: '응시자', PROBLEMS: '문제', ANSWERS: '답안', LOG: '기록' };
-const MAX_FAILS = 10;          // 같은 수험번호로 이만큼 틀리면 15분 잠금
-const LOCK_MIN = 15;
-const MAX_ANSWER_CHARS = 20000; // 답 하나당 최대 글자 수
+const SESSION_HOURS = 12;
+const MAX_ANSWER_CHARS = 20000;
+const PEOPLE_HEAD = ['수험번호', '이메일', '이름', '카페 닉네임', '학년', '명단 공개', '14세 미만', '신청 시각', '상태', '상장 번호', '첫 접속', '마지막 저장', '최종 제출'];
+const PUBLISH = ['이름 공개', '닉네임만', '비공개'];
 
 /* ───────── 진입점 ───────── */
 
 function doGet() {
-  return json_({ ok: true, service: 'SLO exam', now: new Date().toISOString() });
+  return json_({ ok: true, service: 'SLO', now: Date.now() });
 }
 
 function doPost(e) {
   let req;
   try { req = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: 'bad_request' }); }
   try {
-    switch (req.action) {
-      case 'status':  return json_(status_());
-      case 'login':   return json_(login_(req));
-      case 'problem': return json_(problem_(req));
-      case 'save':    return json_(save_(req));
-      default:        return json_({ ok: false, error: 'bad_action' });
-    }
+    const f = {
+      status: status_, auth: auth_, me: me_, register: register_,
+      exam: exam_, problem: problem_, save: save_
+    }[req.action];
+    return json_(f ? f(req) : { ok: false, error: 'bad_action' });
   } catch (err) {
     console.error(err);
     return json_({ ok: false, error: 'server', message: String(err && err.message || err) });
   }
 }
 
-/* ───────── 동작 ───────── */
+/* ───────── 공개 정보 ───────── */
 
-// 로그인 없이: 시험 창(시작·종료)만 알려 줌
 function status_() {
   const c = config_();
-  return { ok: true, now: Date.now(), start: c.start, end: c.end, title: c.title };
+  return { ok: true, now: Date.now(), title: c.title, regStart: c.regStart, regEnd: c.regEnd, start: c.start, end: c.end };
 }
 
-function login_(req) {
-  const c = config_();
-  const who = auth_(req);
-  if (!who.ok) return who;
-  const now = Date.now();
-  if (now < c.start) return { ok: false, error: 'not_started', start: c.start, now: now };
+/* ───────── 로그인 ───────── */
 
-  // 개인 제한시간: 처음 들어온 시각부터 N분 (설정에 없으면 시험 종료 시각까지)
-  const p = who.person;
-  if (!p.first && now <= c.end) {
-    p.first = now;
-    setPerson_(p.row, { '첫 접속': new Date(now) });
-  }
-  const deadline = deadline_(c, p);
-  const prob = problems_().map(x => ({ no: x.no, title: x.title, points: x.points, parts: x.parts, note: x.note, pages: x.files.length }));
+// 구글 로그인 버튼이 준 ID 토큰을 확인하고 세션 토큰을 돌려줌
+function auth_(req) {
+  const c = config_();
+  const g = verifyGoogle_(String(req.credential || ''), c.clientId);
+  if (!g) return { ok: false, error: 'bad_google' };
+  const session = makeSession_(g.email);
+  return Object.assign({ session: session, email: g.email, googleName: g.name || '' }, me_({ session: session }));
+}
+
+function verifyGoogle_(credential, clientId) {
+  if (!credential || !clientId) return null;
+  const r = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential), { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) return null;
+  const t = JSON.parse(r.getContentText());
+  const okIss = t.iss === 'accounts.google.com' || t.iss === 'https://accounts.google.com';
+  if (t.aud !== clientId || !okIss || String(t.email_verified) !== 'true' || Number(t.exp) * 1000 < Date.now()) return null;
+  return { email: String(t.email).toLowerCase(), name: t.name };
+}
+
+function secret_() {
+  const p = PropertiesService.getScriptProperties();
+  let s = p.getProperty('SESSION_SECRET');
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('SESSION_SECRET', s); }
+  return s;
+}
+function sign_(s) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(s, secret_())).replace(/=+$/, '');
+}
+function makeSession_(email) {
+  const body = Utilities.base64EncodeWebSafe(email + '|' + (Date.now() + SESSION_HOURS * 3600e3)).replace(/=+$/, '');
+  return body + '.' + sign_(body);
+}
+// 세션 토큰 → 이메일 (위조·만료면 null)
+function session_(tok) {
+  const parts = String(tok || '').split('.');
+  if (parts.length !== 2 || sign_(parts[0]) !== parts[1]) return null;
+  const raw = Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString();
+  const i = raw.lastIndexOf('|');
+  if (Number(raw.slice(i + 1)) < Date.now()) return null;
+  return raw.slice(0, i);
+}
+function who_(req) {
+  const email = session_(req.session);
+  if (!email) return { ok: false, error: 'session' };
+  return { ok: true, email: email, person: findPerson_(email) };
+}
+
+/* ───────── 내 정보 · 참가 신청 ───────── */
+
+function me_(req) {
+  const w = who_(req);
+  if (!w.ok) return w;
+  const c = config_();
+  const now = Date.now();
+  const reg = now < c.regStart ? 'before' : now > c.regEnd ? 'closed' : 'open';
+  const p = w.person;
   return {
-    ok: true, now: now, start: c.start, end: c.end, deadline: deadline,
-    closed: now > deadline + c.grace, name: p.name,
-    submitted: !!p.final, problems: prob, answers: latestAnswers_(p.id)
+    ok: true, now: now, email: w.email, regState: reg, regStart: c.regStart, regEnd: c.regEnd,
+    start: c.start, end: c.end, title: c.title,
+    me: p ? publicPerson_(p) : null
   };
 }
 
-// 문제 이미지 한 장씩 (응답이 너무 커지지 않도록)
-function problem_(req) {
+function publicPerson_(p) {
+  return { no: p.no, name: p.name, nick: p.nick, grade: p.grade, publish: p.publish, under14: p.under14, at: p.at, state: p.state, cert: p.cert, submitted: !!p.final };
+}
+
+function register_(req) {
+  const w = who_(req);
+  if (!w.ok) return w;
   const c = config_();
-  const who = auth_(req);
-  if (!who.ok) return who;
   const now = Date.now();
-  if (now < c.start) return { ok: false, error: 'not_started' };
-  if (!who.person.first) return { ok: false, error: 'not_logged_in' };
+  if (now < c.regStart) return { ok: false, error: 'reg_before' };
+  if (now > c.regEnd) return { ok: false, error: 'reg_closed' };
+  const f = req.form || {};
+  const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+  const name = clean(f.name, 30), nick = clean(f.nick, 30), grade = clean(f.grade, 20);
+  const publish = PUBLISH.indexOf(f.publish) >= 0 ? f.publish : '비공개';
+  if (!name || !nick) return { ok: false, error: 'form_missing' };
+  if (!f.consent) return { ok: false, error: 'form_consent' };
+  if (f.under14 && !f.guardian) return { ok: false, error: 'form_guardian' };
+  const txt = v => (v === '' ? '' : "'" + v); // 시트가 수식·숫자로 바꾸지 않게
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = sheet_(SHEET.PEOPLE);
+    const p = findPerson_(w.email);
+    if (p) {
+      setPerson_(p.row, { '이름': txt(name), '카페 닉네임': txt(nick), '학년': txt(grade), '명단 공개': publish, '14세 미만': f.under14 ? '예(보호자 동의)' : '' });
+    } else {
+      const rows = sh.getDataRange().getValues();
+      const h = headerIndex_(rows[0]);
+      let max = 0;
+      for (let r = 1; r < rows.length; r++) max = Math.max(max, Number(rows[r][h['수험번호']]) || 0);
+      const no = ('00' + (max + 1)).slice(-3);
+      const rec = { '수험번호': "'" + no, '이메일': w.email, '이름': txt(name), '카페 닉네임': txt(nick), '학년': txt(grade),
+        '명단 공개': publish, '14세 미만': f.under14 ? '예(보호자 동의)' : '', '신청 시각': new Date(now), '상태': '신청 완료' };
+      sh.appendRow(PEOPLE_HEAD.map(k => (k in rec ? rec[k] : '')).concat(new Array(Math.max(0, rows[0].length - PEOPLE_HEAD.length)).fill('')));
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  return me_(req);
+}
+
+/* ───────── 응시 ───────── */
+
+function exam_(req) {
+  const w = who_(req);
+  if (!w.ok) return w;
+  const p = w.person;
+  if (!p || p.state === '취소') return { ok: false, error: 'not_registered' };
+  const c = config_();
+  const now = Date.now();
+  if (now < c.start) return { ok: false, error: 'not_started', start: c.start, now: now };
+  if (!p.first && now <= c.end) { p.first = now; setPerson_(p.row, { '첫 접속': new Date(now) }); }
+  const deadline = deadline_(c, p);
+  return {
+    ok: true, now: now, start: c.start, end: c.end, deadline: deadline,
+    closed: now > deadline + c.grace, no: p.no, name: p.name, submitted: !!p.final,
+    problems: problems_().map(x => ({ no: x.no, title: x.title, points: x.points, parts: x.parts, note: x.note, pages: x.files.length })),
+    answers: latestAnswers_(p.no)
+  };
+}
+
+function problem_(req) {
+  const w = who_(req);
+  if (!w.ok) return w;
+  const p = w.person;
+  if (!p || !p.first) return { ok: false, error: 'not_started' };
+  if (Date.now() < config_().start) return { ok: false, error: 'not_started' };
   const pr = problems_().find(x => String(x.no) === String(req.no));
   if (!pr) return { ok: false, error: 'no_problem' };
   const i = Number(req.page || 0);
-  const id = pr.files[i];
-  if (!id) return { ok: false, error: 'no_page' };
-  const blob = DriveApp.getFileById(id).getBlob();
+  if (!pr.files[i]) return { ok: false, error: 'no_page' };
+  const blob = DriveApp.getFileById(pr.files[i]).getBlob();
   return { ok: true, no: pr.no, page: i, mime: blob.getContentType(), data: Utilities.base64Encode(blob.getBytes()) };
 }
 
 function save_(req) {
+  const w = who_(req);
+  if (!w.ok) return w;
+  const p = w.person;
+  if (!p) return { ok: false, error: 'not_registered' };
   const c = config_();
-  const who = auth_(req);
-  if (!who.ok) return who;
-  const p = who.person;
   const now = Date.now();
   if (now < c.start || !p.first) return { ok: false, error: 'not_started' };
   const deadline = deadline_(c, p);
@@ -98,7 +199,6 @@ function save_(req) {
   const ans = {};
   const src = req.answers || {};
   keys.forEach(k => { if (src[k] != null) ans[k] = String(src[k]).slice(0, MAX_ANSWER_CHARS); });
-  // 시트가 답을 수식(=…)이나 숫자로 바꾸지 않도록 앞에 ' 를 붙여 글자 그대로 저장
   const cell = v => (v === '' ? '' : "'" + v);
   const final = !!req.final;
 
@@ -109,10 +209,10 @@ function save_(req) {
     const head = ensureAnswerHeader_(sh, keys);
     const data = sh.getDataRange().getValues();
     let row = -1;
-    for (let r = 1; r < data.length; r++) if (String(data[r][0]) === p.id) { row = r + 1; break; }
+    for (let r = 1; r < data.length; r++) if (String(data[r][0]) === p.no) { row = r + 1; break; }
     const prev = row > 0 ? data[row - 1] : null;
     const out = head.map((h, j) => {
-      if (h === '수험번호') return p.id;
+      if (h === '수험번호') return "'" + p.no;
       if (h === '저장 시각') return new Date(now);
       if (h === '최종 제출') return final ? '제출' : (prev ? prev[j] : '');
       if (h === '제출 횟수') return (prev ? Number(prev[j]) || 0 : 0) + (final ? 1 : 0);
@@ -121,7 +221,7 @@ function save_(req) {
     });
     if (row > 0) sh.getRange(row, 1, 1, out.length).setValues([out]);
     else sh.appendRow(out);
-    sheet_(SHEET.LOG).appendRow([new Date(now), p.id, final ? '제출' : '자동 저장', JSON.stringify(ans)]);
+    sheet_(SHEET.LOG).appendRow([new Date(now), "'" + p.no, final ? '제출' : '자동 저장', JSON.stringify(ans)]);
     const upd = { '마지막 저장': new Date(now) };
     if (final) upd['최종 제출'] = new Date(now);
     setPerson_(p.row, upd);
@@ -129,25 +229,6 @@ function save_(req) {
     lock.releaseLock();
   }
   return { ok: true, savedAt: now, final: final, deadline: deadline };
-}
-
-/* ───────── 인증 ───────── */
-
-function auth_(req) {
-  const id = String(req.id || '').trim().toUpperCase();
-  const code = String(req.code || '').trim().toUpperCase();
-  if (!id) return { ok: false, error: 'no_id' };
-  const cache = CacheService.getScriptCache();
-  const fk = 'fail:' + id;
-  const fails = Number(cache.get(fk) || 0);
-  if (fails >= MAX_FAILS) return { ok: false, error: 'locked', minutes: LOCK_MIN };
-  const p = findPerson_(id);
-  if (!p || (p.code && p.code !== code)) {
-    cache.put(fk, String(fails + 1), LOCK_MIN * 60);
-    Utilities.sleep(400);
-    return { ok: false, error: 'bad_login', needCode: true };
-  }
-  return { ok: true, person: p };
 }
 
 /* ───────── 시트 읽기/쓰기 ───────── */
@@ -159,8 +240,11 @@ function config_() {
   const t = v => (v instanceof Date ? v.getTime() : new Date(String(v)).getTime());
   return {
     title: m['대회 이름'] || 'SLO',
-    start: t(m['시작']),
-    end: t(m['종료']),
+    clientId: String(m['구글 클라이언트 ID'] || '').trim(),
+    regStart: t(m['신청 시작']),
+    regEnd: t(m['신청 마감']),
+    start: t(m['시험 시작']),
+    end: t(m['시험 종료']),
     duration: Number(m['개인 제한시간(분)'] || 0),
     grace: Number(m['유예(초)'] || 120) * 1000
   };
@@ -173,18 +257,20 @@ function deadline_(c, p) {
 
 function headerIndex_(row) { const h = {}; row.forEach((v, i) => h[String(v).trim()] = i); return h; }
 
-function findPerson_(id) {
+function findPerson_(email) {
   const rows = sheet_(SHEET.PEOPLE).getDataRange().getValues();
   const h = headerIndex_(rows[0]);
+  const ms = v => (v instanceof Date ? v.getTime() : (v ? new Date(v).getTime() : 0));
   for (let r = 1; r < rows.length; r++) {
-    if (String(rows[r][h['수험번호']]).trim().toUpperCase() === id) {
-      const f = rows[r][h['첫 접속']];
+    const x = rows[r];
+    if (String(x[h['이메일']]).trim().toLowerCase() === email) {
+      const n = x[h['수험번호']];
       return {
-        row: r + 1, id: id,
-        code: String(rows[r][h['인증코드']] || '').trim().toUpperCase(),
-        name: rows[r][h['이름']] || '',
-        first: f instanceof Date ? f.getTime() : (f ? new Date(f).getTime() : 0),
-        final: rows[r][h['최종 제출']] || ''
+        row: r + 1, email: email,
+        no: typeof n === 'number' ? ('00' + n).slice(-3) : String(n),
+        name: String(x[h['이름']] || ''), nick: String(x[h['카페 닉네임']] || ''), grade: String(x[h['학년']] || ''),
+        publish: String(x[h['명단 공개']] || ''), under14: !!x[h['14세 미만']], at: ms(x[h['신청 시각']]), state: String(x[h['상태']] || ''),
+        cert: String(x[h['상장 번호']] || ''), first: ms(x[h['첫 접속']]), final: x[h['최종 제출']] || ''
       };
     }
   }
@@ -227,13 +313,13 @@ function ensureAnswerHeader_(sh, keys) {
   return head;
 }
 
-function latestAnswers_(id) {
+function latestAnswers_(no) {
   const sh = sheet_(SHEET.ANSWERS);
   if (sh.getLastRow() < 2) return {};
   const data = sh.getDataRange().getValues();
   const head = data[0].map(String);
   const keys = answerKeys_();
-  for (let r = 1; r < data.length; r++) if (String(data[r][0]) === id) {
+  for (let r = 1; r < data.length; r++) if (String(data[r][0]) === no) {
     const o = {};
     keys.forEach(k => { const j = head.indexOf(k); if (j >= 0 && data[r][j] !== '') o[k] = String(data[r][j]); });
     return o;
@@ -254,25 +340,25 @@ function json_(o) {
 
 function setup() {
   const ss = SpreadsheetApp.getActive();
-  const mk = (name, rows) => {
+  const mk = (name, rows, textCols) => {
     let sh = ss.getSheetByName(name);
-    if (sh && sh.getLastRow() > 0) return; // 이미 있으면 건드리지 않음
+    if (sh && sh.getLastRow() > 0) return;
     sh = sh || ss.insertSheet(name);
     sh.getRange(1, 1, rows.length, rows[0].length).setValues(rows);
     sh.setFrozenRows(1);
   };
   mk(SHEET.CONFIG, [
     ['항목', '값', '설명'],
-    ['대회 이름', 'SLO 2027 (연습)', ''],
-    ['시작', '2027-02-13T10:00:00+09:00', '이 시각 전에는 문제가 열리지 않음'],
-    ['종료', '2027-02-14T22:00:00+09:00', '이 시각이 지나면 저장 불가'],
-    ['개인 제한시간(분)', 0, '0이면 종료 시각까지. 예: 240이면 처음 들어온 때부터 4시간'],
+    ['대회 이름', 'SLO 2027', ''],
+    ['구글 클라이언트 ID', '', 'SETUP.md 2단계에서 만든 OAuth 클라이언트 ID'],
+    ['신청 시작', '2027-01-04T00:00:00+09:00', ''],
+    ['신청 마감', '2027-01-31T23:59:59+09:00', ''],
+    ['시험 시작', '2027-02-13T10:00:00+09:00', '이 시각 전에는 문제가 열리지 않음'],
+    ['시험 종료', '2027-02-14T22:00:00+09:00', '이 시각이 지나면 저장 불가'],
+    ['개인 제한시간(분)', 0, '0이면 시험 종료 시각까지. 예: 240이면 처음 들어온 때부터 4시간'],
     ['유예(초)', 120, '마감 직후 네트워크 지연을 봐주는 시간']
   ]);
-  mk(SHEET.PEOPLE, [
-    ['수험번호', '인증코드', '이름', '첫 접속', '마지막 저장', '최종 제출'],
-    ['TEST-001', 'ABCD', '테스트', '', '', '']
-  ]);
+  mk(SHEET.PEOPLE, [PEOPLE_HEAD]);
   mk(SHEET.PROBLEMS, [
     ['번호', '제목', '배점', '소문항', '이미지 파일 ID', '안내'],
     [1, '연습 문제', 10, 'a,b', '', '이미지 파일 ID 칸에 드라이브 파일 ID를 쉼표로 넣으세요']

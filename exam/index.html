@@ -13,13 +13,12 @@
   <span class="save" id="saveState"></span>
   <button class="btn primary sp" id="submitBtn">답안 제출</button>
 </div></div>
-<div class="wrap page-head"><div class="eyebrow">Online Exam</div><h1 id="ttl">응시</h1><p id="sub">시험 시간에 수험번호와 인증코드를 넣으면 문제가 열립니다.</p></div>
+<div class="wrap page-head"><div class="eyebrow">Online Exam</div><h1 id="ttl">응시</h1><p id="sub">시험 시간에 구글 계정으로 로그인하면 문제가 열립니다.</p></div>
 <section style="padding-top:28px"><div class="wrap">
   <div class="card login" id="login">
     <h3>입장</h3>
-    <p>신청 후 받은 수험번호와 인증코드를 넣으세요.</p>
-    <form id="lf"><div class="row"><input class="in" id="qid" placeholder="수험번호" autocomplete="off" spellcheck="false"></div>
-    <div class="row"><input class="in" id="qcode" placeholder="인증코드" autocomplete="off" spellcheck="false"><button class="btn primary" id="go">입장</button></div></form>
+    <p>참가 신청할 때 쓴 구글 계정으로 로그인하세요. 시험 시간이 되면 문제가 열립니다.</p>
+    <div id="gbtn" style="margin-top:14px;min-height:44px"></div>
     <div class="err" id="err"></div>
     <p class="muted" style="font-size:13px;margin-top:4px" id="window"></p>
   </div>
@@ -34,5 +33,5 @@
 </div></section>
 <div class="modal" id="modal"><div class="card"><h3>답안을 제출할까요?</h3><p id="mtext"></p>
   <div class="btns"><button class="btn primary" id="mok">제출</button><button class="btn" id="mno">취소</button></div></div></div>
-<script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="exam.js"></script>
+<script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/auth.js"></script><script src="exam.js"></script>
 </body></html>
