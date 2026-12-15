@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>대회 통계 · SLO</title>
+<meta name="description" content="스텔로 언어학 올림피아드(SLO) 공식 사이트 — 대회 안내, 연습문제, 기출문제, 역대 수상자, 통계, 상장 진위 확인">
+<meta property="og:title" content="대회 통계 · SLO"><meta property="og:image" content="../assets/img/bg-wide.jpg">
+<link rel="icon" href="../assets/img/slo_logo_white.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head><body data-root="../" data-page="stats">
+<div class="wrap page-head"><div class="eyebrow">Statistics</div><h1>대회 통계</h1><p>대회별 참가 인원, 점수 분포, 문제별 평균 점수를 정리합니다.</p></div>
+<section><div class="wrap" id="list"></div></section>
+<script src="../assets/data.js"></script><script src="../assets/site.js"></script>
+<script>
+const bars = (rows, max, unit) => `<div class="bars">${rows.map(([l,v])=>`<div class="bar"><span>${esc(l)}</span><div class="track"><div class="fill" style="width:${max?Math.round(v/max*100):0}%"></div></div><span class="v">${v}${unit||""}</span></div>`).join("")}</div>`;
+list.innerHTML = SLO.contests.map(c => {
+  const head = `<div class="contest-head"><h3>${esc(c.name)}</h3><span class="pill">${esc(c.season)}</span></div>`;
+  const s = c.stats;
+  if (!s) return `<div class="contest card">${head}<p>대회가 끝난 뒤 통계가 올라옵니다.</p></div>`;
+  const k = (l,v)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`;
+  const aw = tierOrder.map(t=>[t, (s.awards||{})[t]||0]);
+  return `<div class="contest card">${head}
+   <div class="kpis">${k("참가 신청",s.participants)}${k("답안 제출",s.submitted)}${k("평균",s.mean+"점")}${k("중앙값",s.median+"점")}${k("최고점",s.max+"점")}</div>
+   ${s.perProblem?`<h3 style="margin-top:18px">문제별 평균 득점률</h3>${bars(s.perProblem.map(p=>[`#${p.no} ${p.title}`, Math.round(p.mean/p.points*100)]),100,"%")}`:""}
+   ${s.histogram?`<h3 style="margin-top:22px">점수 분포 (명)</h3>${bars(s.histogram.map(h=>[h.range+"점",h.count]),Math.max(...s.histogram.map(h=>h.count)))}`:""}
+   <h3 style="margin-top:22px">수상 인원 (명)</h3>${bars(aw,Math.max(1,...aw.map(a=>a[1])))}
+  </div>`;
+}).join("");
+</script></body></html>

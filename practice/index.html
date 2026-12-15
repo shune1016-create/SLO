@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연습문제 · SLO</title>
+<meta name="description" content="스텔로 언어학 올림피아드(SLO) 공식 사이트 — 대회 안내, 연습문제, 기출문제, 역대 수상자, 통계, 상장 진위 확인">
+<meta property="og:title" content="연습문제 · SLO"><meta property="og:image" content="../assets/img/bg-wide.jpg">
+<link rel="icon" href="../assets/img/slo_logo_white.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head><body data-root="../" data-page="practice">
+<div class="wrap page-head"><div class="eyebrow">Practice</div><h1>연습문제</h1><p>대회 형식에 익숙해지도록 연습용 문제를 모아 둡니다. 문제를 먼저 풀어 보고 해답을 확인하세요.</p></div>
+<section><div class="wrap" id="list"></div></section>
+<section style="padding-top:0"><div class="wrap">
+  <h2>처음이라면 <span class="en">HOW TO START</span></h2>
+  <div class="grid g3">
+    <div class="card"><h3>1. 자료를 표로 정리</h3><p>단어와 번역을 나란히 놓고, 같은 뜻이 반복되는 곳에서 같은 형태를 찾으세요.</p></div>
+    <div class="card"><h3>2. 가설을 세우고 확인</h3><p>찾은 규칙이 모든 예에 맞는지 하나씩 확인합니다. 예외는 새 규칙의 힌트입니다.</p></div>
+    <div class="card"><h3>3. 설명까지 쓰기</h3><p>답만이 아니라 왜 그 답인지 규칙을 적는 연습을 하세요.</p></div>
+  </div>
+</div></section>
+<script src="../assets/data.js"></script><script src="../assets/site.js"></script>
+<script>
+const P = SLO.practice;
+list.innerHTML = !P.length ? emptyBox("연습문제를 준비하고 있습니다", "대회 전에 이곳에 올라옵니다.") :
+ `<div class="grid g2">${P.map(p=>`<div class="card">
+   <div class="ic">${esc(p.area||"")}</div><h3>${esc(p.title)}</h3>
+   ${p.level?`<span class="pill gold">${esc(p.level)}</span>`:""}${p.note?`<p>${esc(p.note)}</p>`:""}
+   <div class="files">${p.problem?`<a class="btn" href="../${esc(p.problem)}">문제 PDF</a>`:""}${p.solution?`<a class="btn" href="../${esc(p.solution)}">해답 PDF</a>`:""}</div></div>`).join("")}</div>`;
+</script></body></html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기출문제 · SLO</title>
+<meta name="description" content="스텔로 언어학 올림피아드(SLO) 공식 사이트 — 대회 안내, 연습문제, 기출문제, 역대 수상자, 통계, 상장 진위 확인">
+<meta property="og:title" content="기출문제 · SLO"><meta property="og:image" content="../assets/img/bg-wide.jpg">
+<link rel="icon" href="../assets/img/slo_logo_white.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head><body data-root="../" data-page="archive">
+<div class="wrap page-head"><div class="eyebrow">Archive</div><h1>기출문제</h1><p>지난 대회의 문제지와 해답입니다. 문제지는 대회가 끝난 뒤에 공개됩니다.</p></div>
+<section><div class="wrap" id="list"></div></section>
+<script src="../assets/data.js"></script><script src="../assets/site.js"></script>
+<script>
+list.innerHTML = SLO.contests.map(c => {
+  const head = `<div class="contest-head"><h3>${esc(c.name)}</h3><span class="pill">${esc(c.season)}</span><span class="muted">${fmtY(c.contest[0])} 시행</span></div>`;
+  if (!c.released) return `<div class="contest card">${head}<p>대회가 끝난 뒤 문제지와 해답이 공개됩니다.</p></div>`;
+  const rows = c.problems.map(p=>`<tr><td>${p.no}</td><td>${esc(p.title)}</td><td>${esc(p.area||"")}</td><td class="num">${p.points}점</td></tr>`).join("");
+  return `<div class="contest card">${head}
+    ${rows?`<table class="tbl"><tr><th>번호</th><th>문제</th><th>분야</th><th style="text-align:right">배점</th></tr>${rows}</table>`:""}
+    <div class="files">${c.files.map(f=>`<a class="btn" href="../${esc(f.href)}">${esc(f.label)} PDF</a>`).join("")}</div></div>`;
+}).join("");
+</script></body></html>
