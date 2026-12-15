@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>참가 신청 · SLO</title>
+<meta name="description" content="스텔로 언어학 올림피아드(SLO) 공식 사이트 — 대회 안내, 연습문제, 기출문제, 역대 수상자, 통계, 상장 진위 확인">
+<meta property="og:title" content="참가 신청 · SLO"><meta property="og:image" content="../assets/img/bg-wide.jpg">
+<link rel="icon" href="../assets/img/slo_logo_white.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head><body data-root="../" data-page="register">
+<div class="wrap page-head"><div class="eyebrow">Registration</div><h1 id="ttl">참가 신청</h1><p id="sub"></p></div>
+<section style="padding-top:28px"><div class="wrap">
+  <div class="card"><div class="status" id="st"></div></div>
+  <div id="form"></div>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+  <h2>신청 전에 <span class="en">BEFORE YOU APPLY</span></h2>
+  <div class="grid g2">
+    <div class="card"><h3>누가 참가하나요</h3><p>언어학에 관심 있는 누구나 참가할 수 있습니다. 사전 지식은 필요 없습니다.</p></div>
+    <div class="card"><h3>어디서 치르나요</h3><p id="where"></p></div>
+    <div class="card"><h3>개인정보</h3><p>신청서에 적은 정보는 대회 운영(본인 확인, 결과 안내, 상장 발급)에만 쓰고 대회가 끝나면 정해진 기간 뒤에 지웁니다. 수상자 명단에는 본인이 동의한 이름(또는 닉네임)만 실립니다.</p></div>
+    <div class="card"><h3>준비하기</h3><p><a href="../practice/">연습문제</a>와 <a href="../archive/">기출문제</a>로 미리 감을 익혀 보세요.</p></div>
+  </div>
+</div></section>
+<script src="../assets/data.js"></script><script src="../assets/site.js"></script>
+<script>
+const c = SLO.contests[0], s = regState(c), u = SLO.applyUrl;
+ttl.textContent = c.name + " 참가 신청";
+sub.textContent = "신청 기간 " + fmtY(c.registration[0]) + " – " + fmtY(c.registration[1]) + " · 대회 " + range(c.contest);
+where.textContent = c.venue.replace("Stelo Naver Cafe","스텔로 네이버 카페") + "에서 온라인으로 진행합니다. 대회 안내와 문제 배부는 카페에서 이루어집니다.";
+const big = s==="open" ? '<span class="big open">신청 받는 중</span><span class="muted">마감 '+fmtY(c.registration[1])+' (D-'+Math.max(0,dday(c.registration[1]))+')</span>'
+         : s==="before" ? '<span class="big">D-'+dday(c.registration[0])+'</span><span class="muted">'+fmtY(c.registration[0])+'에 신청을 시작합니다.</span>'
+         : '<span class="big closed">신청이 마감되었습니다</span><span class="muted">다음 대회에서 만나요.</span>';
+st.innerHTML = big + (s==="open" && u ? '<a class="btn primary" style="margin-left:auto" href="'+esc(u)+'" target="_blank" rel="noopener">새 창에서 신청서 열기</a>' : "");
+if (s==="open") form.innerHTML = !u ? emptyBox("신청서 링크를 준비하고 있습니다") :
+  SLO.applyEmbed ? '<div class="formbox"><iframe src="'+esc(u.replace(/\/viewform.*$/,"/viewform?embedded=true"))+'" loading="lazy">불러오는 중…</iframe></div>' : "";
+</script></body></html>

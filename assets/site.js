@@ -1,7 +1,7 @@
 (function(){
 const R = document.body.dataset.root || "./";
 const here = document.body.dataset.page || "";
-const MENU = [["about","대회 안내"],["practice","연습문제"],["archive","기출문제"],["winners","역대 수상자"],["stats","통계"]];
+const MENU = [["about","대회 안내"],["register","참가 신청"],["practice","연습문제"],["archive","기출문제"],["winners","역대 수상자"],["stats","통계"]];
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 window.esc = esc;
 // header
@@ -48,6 +48,7 @@ window.timeline = c => {
     return `<div class="step ${cls}">${badge?`<span class="badge">${badge}</span>`:""}<div class="k">${k}</div><div class="t">${ko}</div><div class="d">${d}</div></div>`;
   }).join("");
 };
+window.regState = c => { const t = today(); if (t < D(c.registration[0])) return "before"; if (t >= new Date(D(c.registration[1]).getTime()+864e5)) return "closed"; return "open"; };
 window.emptyBox = (title, sub) => `<div class="empty"><b>${title}</b>${sub||""}</div>`;
 window.tierOrder = ["대상","금상","은상","동상","장려상"];
 })();
