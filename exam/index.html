@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>응시 · SLO</title>
+<meta name="description" content="스텔로 언어학 올림피아드(SLO) 공식 사이트 — 대회 안내, 연습문제, 기출문제, 역대 수상자, 통계, 상장 진위 확인">
+<meta property="og:title" content="응시 · SLO"><meta property="og:image" content="../assets/img/bg-wide.jpg">
+<link rel="icon" href="../assets/img/slo_logo_white.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head><body data-root="../" data-page="exam">
+<div class="exam-bar" id="bar"><div class="wrap">
+  <span class="pill gold" id="who"></span>
+  <span>남은 시간 <span class="clock" id="clock">--:--:--</span></span>
+  <span class="save" id="saveState"></span>
+  <button class="btn primary sp" id="submitBtn">답안 제출</button>
+</div></div>
+<div class="wrap page-head"><div class="eyebrow">Online Exam</div><h1 id="ttl">응시</h1><p id="sub">시험 시간에 수험번호와 인증코드를 넣으면 문제가 열립니다.</p></div>
+<section style="padding-top:28px"><div class="wrap">
+  <div class="card login" id="login">
+    <h3>입장</h3>
+    <p>신청 후 받은 수험번호와 인증코드를 넣으세요.</p>
+    <form id="lf"><div class="row"><input class="in" id="qid" placeholder="수험번호" autocomplete="off" spellcheck="false"></div>
+    <div class="row"><input class="in" id="qcode" placeholder="인증코드" autocomplete="off" spellcheck="false"><button class="btn primary" id="go">입장</button></div></form>
+    <div class="err" id="err"></div>
+    <p class="muted" style="font-size:13px;margin-top:4px" id="window"></p>
+  </div>
+  <div class="card done" id="doneCard" style="display:none;margin-top:16px"></div>
+  <div id="probs"></div>
+  <div class="card" style="margin-top:22px" id="rules"><h3>응시 안내</h3><ul class="clean">
+    <li>답은 쓰는 대로 이 기기에 바로 저장되고, 몇 초 뒤 서버에도 자동 저장됩니다.</li>
+    <li>"답안 제출"은 마감 전까지 몇 번이든 다시 할 수 있습니다. 마지막으로 저장된 답이 채점됩니다.</li>
+    <li>마감 시간이 지나면 더 이상 저장되지 않습니다. 인터넷이 끊겨도 쓴 답은 이 기기에 남아 있으니, 다시 연결되면 저장됩니다.</li>
+    <li>문제지를 다른 사람과 공유하거나 함께 풀면 안 됩니다.</li>
+  </ul></div>
+</div></section>
+<div class="modal" id="modal"><div class="card"><h3>답안을 제출할까요?</h3><p id="mtext"></p>
+  <div class="btns"><button class="btn primary" id="mok">제출</button><button class="btn" id="mno">취소</button></div></div></div>
+<script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="exam.js"></script>
+</body></html>

@@ -1,7 +1,7 @@
 (function(){
 const R = document.body.dataset.root || "./";
 const here = document.body.dataset.page || "";
-const MENU = [["about","대회 안내"],["register","참가 신청"],["practice","연습문제"],["archive","기출문제"],["winners","역대 수상자"],["stats","통계"]];
+const MENU = [["about","대회 안내"],["register","참가 신청"],["exam","응시"],["practice","연습문제"],["archive","기출문제"],["winners","역대 수상자"],["stats","통계"]];
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 window.esc = esc;
 // header

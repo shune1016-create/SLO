@@ -11,7 +11,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.7 Paperlogy,system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.7 Paperlogy,system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit}
 img{max-width:100%}
 .wrap{max-width:var(--w);margin:0 auto;padding:0 24px}
@@ -22,6 +22,8 @@ img{max-width:100%}
 .nav .wrap{display:flex;align-items:center;gap:28px;height:64px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:3px;font-size:18px}
 .brand img{height:40px}
+.brand span{line-height:1.15}
+.brand small{display:block;margin-top:2px}
 .brand small{font-weight:300;letter-spacing:1px;font-size:12px;color:var(--dim)}
 .menu{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
 .menu a{text-decoration:none;color:var(--dim);font-size:15px;padding:6px 12px;border-radius:8px;transition:.15s}
@@ -123,7 +125,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;padding:34px 0 48px;colo
 footer .wrap{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
 footer img{height:30px;opacity:.75}
 footer .r{margin-left:auto;letter-spacing:2px}
-.motif{display:block;margin:0 auto;opacity:.12;max-width:760px}
+.motif{display:block;margin:0 auto;opacity:.12;width:min(760px,90%);height:auto}
 
 .formbox{background:#fff;border-radius:14px;overflow:hidden;margin-top:18px}
 .formbox iframe{display:block;width:100%;height:1400px;border:0}
@@ -131,3 +133,37 @@ footer .r{margin-left:auto;letter-spacing:2px}
 .status .big{font-size:30px;font-weight:700;letter-spacing:1px}
 .status .big.open{color:#8fe3a8}.status .big.closed{color:var(--faint)}
 ul.clean{margin:8px 0 0;padding-left:20px;color:var(--dim)}ul.clean li{margin:3px 0}
+
+/* exam */
+.exam-bar{position:sticky;top:64px;z-index:15;background:rgba(30,26,46,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:none}
+.exam-bar.on{display:block}
+.exam-bar .wrap{display:flex;align-items:center;gap:18px;height:58px;flex-wrap:wrap}
+.exam-bar .clock{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.exam-bar .clock.warn{color:#ffb86b}.exam-bar .clock.over{color:#ff8a8a}
+.exam-bar .save{font-size:13px;color:var(--faint)}
+.exam-bar .sp{margin-left:auto}
+.login{max-width:520px}
+.login .row{display:flex;gap:8px;margin-top:12px}
+.in{flex:1;min-width:0;font:400 16px Paperlogy,monospace;letter-spacing:1px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(20,18,30,.6);color:#fff;text-transform:uppercase}
+.in::placeholder{color:rgba(255,255,255,.4);text-transform:none;letter-spacing:0}
+button.btn{cursor:pointer;font-family:inherit;color:inherit}
+.err{color:#ff8a8a;font-size:14px;margin-top:10px;min-height:1.4em}
+.prob{position:relative;margin-top:22px;overflow:hidden}
+.prob .ph{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.prob .ph h3{font-size:21px;margin:0}
+.locked .body{filter:blur(14px);opacity:.5;pointer-events:none;user-select:none}
+.locked::after{content:"🔒  수험번호를 넣으면 열립니다";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:15px;letter-spacing:1px}
+.prob .body{transition:filter .9s ease,opacity .9s ease}
+.fake{height:150px;border-radius:8px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.18) 0 10px,transparent 10px 26px)}
+.pages img{display:block;width:100%;border-radius:8px;background:#fff;margin-bottom:10px}
+.pages .loading{height:220px;border-radius:8px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;color:var(--faint);margin-bottom:10px}
+.ans{margin-top:14px}
+.ans label{display:block;font-size:14px;color:var(--violet);margin-bottom:6px;letter-spacing:1px}
+.box{min-height:96px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(10,9,16,.55);color:#fff;font:400 16px/1.7 'Noto Serif KR',serif;white-space:pre-wrap;word-break:break-word;outline:none}
+.box:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(185,163,255,.18)}
+.box[contenteditable=false]{opacity:.7}
+.box:empty::before{content:attr(data-ph);color:rgba(255,255,255,.3)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}
+.modal .card{max-width:420px;width:100%}
+.done{border-color:rgba(143,227,168,.5)}

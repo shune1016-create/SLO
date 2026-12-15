@@ -6,7 +6,8 @@ window.SLO = {
   cafeUrl: "",          // 스텔로 네이버 카페 주소 (비어 있으면 버튼이 꺼짐)
   applyUrl: "",         // 참가 신청 구글 폼 주소 (https://docs.google.com/forms/d/e/.../viewform)
   applyEmbed: true,     // true면 신청 페이지 안에 폼을 바로 띄움, false면 버튼으로 연결
-  contact: "",          // 문의처 (선택)
+  contact: "",
+  examApi: "",          // 응시 서버(Apps Script 웹 앱) 주소: https://script.google.com/macros/s/.../exec          // 문의처 (선택)
 
   /* 대회 목록. 최신 대회를 맨 위에 둡니다. */
   contests: [
