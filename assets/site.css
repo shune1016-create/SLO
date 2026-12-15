@@ -137,7 +137,7 @@ ul.clean{margin:8px 0 0;padding-left:20px;color:var(--dim)}ul.clean li{margin:3p
 /* exam */
 .exam-bar{position:sticky;top:64px;z-index:15;background:rgba(30,26,46,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:none}
 .exam-bar.on{display:block}
-.exam-bar .wrap{display:flex;align-items:center;gap:18px;height:58px;flex-wrap:wrap}
+.exam-bar .wrap{display:flex;align-items:center;gap:8px 18px;min-height:58px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
 .exam-bar .clock{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
 .exam-bar .clock.warn{color:#ffb86b}.exam-bar .clock.over{color:#ff8a8a}
 .exam-bar .save{font-size:13px;color:var(--faint)}
