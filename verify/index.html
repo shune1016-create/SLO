@@ -36,9 +36,9 @@ dt{font-weight:300;opacity:.7}dd{margin:0;font-weight:400}
 <div class="eng">Stelo Linguistics Olympiad</div>
 <div class="cap">CERTIFICATE VERIFICATION</div>
 <h1>상장 진위 확인</h1>
-<form id="f"><input id="q" placeholder="상장 오른쪽 위 번호 (예: 2027-1-041-XSRZ-101)" autocomplete="off" spellcheck="false"><button>확인</button></form>
+<form id="f"><input id="q" placeholder="상장 고유번호 (예: 2027-1-041-XSRZ-101)" autocomplete="off" spellcheck="false"><button>확인</button></form>
 <div class="card" id="r"></div>
-<div class="note">SLO는 스텔로에서 활동하는 먀아가 언어학 올림피아드가 좋아서<br>개인적으로 열고 있는 작은 대회예요. 스텔로 공식 행사는 아니에요 :)</div>
+<div class="note">SLO는 스텔로 회원 먀아가 개인적으로 주최하는 언어학 올림피아드예요.<br>스텔로 커뮤니티의 공식 행사가 아니며, 대회는 SLO 공식 사이트에서 진행돼요.</div>
 <div class="foot">SLO ORGANIZING COMMITTEE</div>
 <a class="home" href="../">← SLO 홈으로</a>
 </div>
@@ -55,11 +55,11 @@ async function check(raw){
   if(e){const [en,c]=TIERS[e.t]||['',''];
     const tc=c==='grand'?'class="grand"':`style="color:${c}"`;
     r.className='card on ok';
-    r.innerHTML=`<div class="st">✓ SLO에서 드린 상장이 맞아요</div><div class="tier"><span ${tc}><b>${esc(e.t)}</b> ${en}</span></div>
+    r.innerHTML=`<div class="st">✓ 진본 상장입니다</div><div class="tier"><span ${tc}><b>${esc(e.t)}</b> ${en}</span></div>
     <dl><dt>대회</dt><dd>${esc(e.c)}</dd><dt>수상자</dt><dd>${esc(e.n)}</dd><dt>시상일</dt><dd>${esc(e.d)}</dd><dt>고유번호</dt><dd class="id">${esc(id)}</dd></dl>`;
   } else {
     r.className='card on bad';
-    r.innerHTML=`<div class="st">✕ 이 번호로 된 상장을 못 찾았어요</div><div class="msg">오타가 없는지 한 번만 더 봐 주세요.<br>상장 오른쪽 위에 있는 번호를 그대로 넣으면 돼요.</div><dl><dt>입력</dt><dd class="id">${esc(id)}</dd></dl>`;
+    r.innerHTML=`<div class="st">✕ 등록되지 않은 번호입니다</div><div class="msg">고유번호를 다시 확인해 주세요.<br>상장 오른쪽 위에 적힌 번호를 그대로 입력하면 됩니다.</div><dl><dt>입력</dt><dd class="id">${esc(id)}</dd></dl>`;
   }
 }
 document.getElementById('f').onsubmit=ev=>{ev.preventDefault();const v=document.getElementById('q').value;history.replaceState(null,'','?id='+encodeURIComponent(v.trim().toUpperCase()));check(v)};
