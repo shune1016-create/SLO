@@ -7,9 +7,9 @@
 <link rel="icon" href="../assets/img/slo_logo_white.png">
 <link rel="stylesheet" href="../assets/site.css">
 </head><body data-root="../" data-page="my">
-<div class="wrap page-head"><div class="eyebrow">My Page</div><h1>내 정보</h1><p id="sub">구글 계정으로 로그인하면 신청도 하고 수험번호도 볼 수 있어요.</p></div>
+<div class="wrap page-head"><div class="eyebrow">My Page</div><h1>내 정보</h1><p id="sub">구글 계정으로 로그인하면 참가 신청을 하고 수험번호를 볼 수 있습니다.</p></div>
 <section style="padding-top:28px"><div class="wrap" id="main">
-  <div class="card login" id="loginCard"><h3>로그인</h3><p>회원가입은 따로 없어요. 구글 계정으로 들어오면 돼요.</p>
+  <div class="card login" id="loginCard"><h3>로그인</h3><p>따로 회원가입은 없습니다. 구글 계정으로 들어오세요.</p>
     <div id="gbtn" style="margin-top:14px;min-height:44px"></div><div class="err" id="err"></div></div>
 </div></section>
 <script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/auth.js"></script>
@@ -22,7 +22,7 @@ const GRADES = ['초등학생', '중1', '중2', '중3', '고1', '고2', '고3', 
 let M = null;
 
 function showLogin(msg) {
-  main.innerHTML = `<div class="card login"><h3>로그인</h3><p>회원가입은 따로 없어요. 구글 계정으로 들어오면 돼요.</p>
+  main.innerHTML = `<div class="card login"><h3>로그인</h3><p>따로 회원가입은 없습니다. 구글 계정으로 들어오세요.</p>
     <div id="gbtn" style="margin-top:14px;min-height:44px"></div><div class="err" id="err">${msg ? esc(msg) : ''}</div></div>`;
   A.signIn(document.getElementById('gbtn'), r => render(r), m => document.getElementById('err').textContent = m);
 }
