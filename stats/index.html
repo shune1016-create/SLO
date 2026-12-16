@@ -7,7 +7,7 @@
 <link rel="icon" href="../assets/img/slo_logo_white.png">
 <link rel="stylesheet" href="../assets/site.css">
 </head><body data-root="../" data-page="stats">
-<div class="wrap page-head"><div class="eyebrow">Statistics</div><h1>대회 통계</h1><p>대회별 참가 인원, 점수 분포, 문제별 평균 점수를 정리합니다.</p></div>
+<div class="wrap page-head"><div class="eyebrow">Statistics</div><h1>대회 통계</h1><p>대회마다 몇 명이 왔는지, 점수는 어땠는지, 어떤 문제가 어려웠는지 모아 둘게요.</p></div>
 <section><div class="wrap" id="list"></div></section>
 <script src="../assets/data.js"></script><script src="../assets/site.js"></script>
 <script>
@@ -15,7 +15,7 @@ const bars = (rows, max, unit) => `<div class="bars">${rows.map(([l,v])=>`<div c
 list.innerHTML = SLO.contests.map(c => {
   const head = `<div class="contest-head"><h3>${esc(c.name)}</h3><span class="pill">${esc(c.season)}</span></div>`;
   const s = c.stats;
-  if (!s) return `<div class="contest card">${head}<p>대회가 끝난 뒤 통계가 올라옵니다.</p></div>`;
+  if (!s) return `<div class="contest card">${head}<p>대회가 끝나면 올라와요.</p></div>`;
   const k = (l,v)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`;
   const aw = tierOrder.map(t=>[t, (s.awards||{})[t]||0]);
   return `<div class="contest card">${head}

@@ -10,16 +10,16 @@
 <div class="wrap page-head"><div class="eyebrow">Contest</div><h1 id="t">대회 안내</h1><p id="s"></p></div>
 <div class="wrap"><div class="timeline" style="margin-top:28px" id="tl"></div></div>
 <section><div class="wrap">
-  <h2>대회 방식 <span class="en">FORMAT</span></h2>
+  <h2>이렇게 진행해요 <span class="en">FORMAT</span></h2>
   <div class="grid g2">
     <div class="card"><h3>문제 구성</h3><p id="fmtBox"></p></div>
     <div class="card"><h3>응시 방법</h3><p id="venueBox"></p></div>
-    <div class="card"><h3>시상</h3><p>대상, 금상, 은상, 동상, 장려상. 모든 상장에는 고유번호와 QR이 있어 <a href="../verify/">진위 확인</a> 페이지에서 확인할 수 있습니다.</p></div>
-    <div class="card"><h3>준비물</h3><p>사전 지식은 필요 없습니다. 언어학 올림피아드 문제가 처음이라면 <a href="../practice/">연습문제</a>와 <a href="../archive/">기출문제</a>로 감을 익혀 보세요.</p></div>
+    <div class="card"><h3>시상</h3><p>대상, 금상, 은상, 동상, 장려상이 있어요. 상장마다 고유번호와 QR이 있어서 <a href="../verify/">진위 확인</a> 페이지에서 진짜인지 확인할 수 있어요.</p></div>
+    <div class="card"><h3>준비할 것</h3><p>따로 공부해 올 건 없어요. 이런 문제가 처음이라면 <a href="../practice/">연습문제</a>나 <a href="../archive/">기출문제</a>를 한번 풀어 보세요.</p></div>
   </div>
 </div></section>
 <section style="padding-top:0"><div class="wrap">
-  <h2>운영진 <span class="en">ORGANIZING COMMITTEE</span></h2>
+  <h2>만든 사람들 <span class="en">PEOPLE</span></h2>
   <div class="grid g2" id="team"></div>
 </div></section>
 <script src="../assets/data.js"></script><script src="../assets/site.js"></script>
@@ -28,8 +28,8 @@ const c = SLO.contests[0];
 t.textContent = `${c.name} 대회 안내`;
 s.textContent = `${c.season} 스텔로 언어학 올림피아드`;
 tl.innerHTML = timeline(c);
-fmtBox.textContent = `${c.problemCount}문제, 총 ${c.totalPoints}점. 문제마다 배점이 다르며, 자연 언어와 인공어 문제가 함께 나옵니다.`;
-venueBox.innerHTML = `SLO 공식 사이트에서 온라인으로 치릅니다. 구글 계정으로 로그인해 <a href="../my/">참가 신청</a>을 하고, 시험 시간(${range(c.contest)})에 <a href="../exam/">응시</a> 페이지에 들어가면 문제가 열립니다. 답은 문제마다 있는 답 칸에 바로 쓰고 제출합니다.`;
+fmtBox.textContent = `${c.problemCount}문제, 총 ${c.totalPoints}점이에요. 문제마다 배점이 다르고, 실제 언어 문제랑 직접 만든 언어 문제가 섞여 있어요.`;
+venueBox.innerHTML = `전부 이 사이트에서 해요. 구글 계정으로 로그인해서 <a href="../my/">신청</a>하고, 시험 시간(${range(c.contest)})에 <a href="../exam/">응시</a> 페이지에 들어오면 문제가 열려요. 답은 문제 밑 칸에 바로 쓰면 돼요.`;
 const role = (k, list) => `<div class="card"><div class="ic">${k}</div><div class="people" style="margin-top:10px">${list.map(n=>`<span class="person">${esc(n)}</span>`).join("")}</div></div>`;
-team.innerHTML = role("ORGANIZER 대회장", c.organizer) + role("AUTHORS 출제", c.authors) + role("TESTSOLVERS 검토", c.testsolvers) + role("DESIGN 디자인", c.design);
+team.innerHTML = role("주최", c.organizer) + role("출제", c.authors) + role("검토", c.testsolvers) + role("디자인", c.design);
 </script></body></html>

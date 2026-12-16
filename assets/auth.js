@@ -19,7 +19,7 @@ const ERR = {
   form_consent: '개인정보 수집·이용에 동의해야 신청할 수 있어요.',
   form_guardian: '만 14세 미만은 보호자 동의가 필요해요.',
   network: '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.',
-  no_api: '신청·응시 서버가 아직 연결되지 않았어요. 곧 열립니다.'
+  no_api: '신청·응시 서버가 아직 연결되지 않았어요. 곧 열릴 거예요.'
 };
 
 async function call(action, body = {}) {

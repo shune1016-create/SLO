@@ -13,28 +13,26 @@
     <div class="eyebrow">Stelo Linguistics Olympiad</div>
     <h1>SLO <b id="hname">2027</b></h1>
     <div class="ko">스텔로 언어학 올림피아드</div>
-    <div class="sub">처음 보는 언어의 자료에서 규칙을 찾아내는 온라인 언어학 퍼즐 대회</div>
+    <div class="sub">처음 보는 언어를 들여다보고 규칙을 찾아내는 언어 퍼즐 대회</div>
     <div class="btns" id="hbtns"></div>
   </div>
 </div></div>
 <div class="wrap"><div class="timeline" id="tl"></div></div>
 
 <section><div class="wrap">
-  <h2>SLO는 <span class="en">ABOUT</span></h2>
-  <p class="lead">SLO는 스텔로 회원인 먀아가 개인적으로 주최하는 온라인 언어학 올림피아드로, 한 해에 두 번(상반기·하반기) 열립니다. 스텔로 커뮤니티의 공식 행사는 아닙니다. 참가 신청부터 응시까지 모두 이 사이트에서 합니다.
-  언어학 지식이 없어도 됩니다. 문제에 주어진 자료만으로 낯선 언어의 소리, 단어, 문장 구조, 수 체계, 문자를 분석해 답을 찾습니다.
-  자연 언어 문제와 함께, 출제진이 직접 만든 인공어 문제가 출제됩니다.</p>
+  <h2>SLO는요 <span class="en">ABOUT</span></h2>
+  <p class="lead">안녕하세요, 먀아예요. SLO는 제가 개인적으로 여는 작은 언어학 올림피아드예요. 스텔로에서 활동하고 있긴 하지만, 스텔로가 공식으로 여는 대회는 아니에요.<br><br>언어학을 몰라도 괜찮아요. 문제에 나온 자료만 꼼꼼히 들여다보면, 처음 보는 언어의 소리, 단어, 문장, 숫자, 문자에 숨은 규칙이 하나씩 보이기 시작해요. 실제 언어로 낸 문제도 있고, 출제진이 직접 만든 언어로 낸 문제도 있어요. 상반기와 하반기, 1년에 두 번 열어요.</p>
 </div></section>
 
 <section style="padding-top:0"><div class="wrap">
   <h2>둘러보기 <span class="en">EXPLORE</span></h2>
   <div class="grid g3">
-    <a class="card" href="about/"><div class="ic">CONTEST</div><h3>대회 안내</h3><p>일정, 문제 구성, 출제·검토진</p></a>
-    <a class="card" href="practice/"><div class="ic">PRACTICE</div><h3>연습문제</h3><p>대회 전에 풀어 보는 연습용 문제와 해답</p></a>
-    <a class="card" href="archive/"><div class="ic">ARCHIVE</div><h3>기출문제</h3><p>지난 대회 문제지와 해답</p></a>
-    <a class="card" href="winners/"><div class="ic">HALL OF FAME</div><h3>역대 수상자</h3><p>대회별 대상·금상·은상·동상·장려상</p></a>
-    <a class="card" href="stats/"><div class="ic">STATISTICS</div><h3>대회 통계</h3><p>참가자 수, 점수 분포, 문제별 평균</p></a>
-    <a class="card" href="verify/"><div class="ic">VERIFY</div><h3>상장 진위 확인</h3><p>상장 고유번호나 QR로 진본 여부 확인</p></a>
+    <a class="card" href="about/"><div class="ic">CONTEST</div><h3>대회 안내</h3><p>언제, 어떻게 하는지</p></a>
+    <a class="card" href="practice/"><div class="ic">PRACTICE</div><h3>연습문제</h3><p>대회 전에 몸풀기</p></a>
+    <a class="card" href="archive/"><div class="ic">ARCHIVE</div><h3>기출문제</h3><p>지난 대회 문제랑 해답</p></a>
+    <a class="card" href="winners/"><div class="ic">HALL OF FAME</div><h3>역대 수상자</h3><p>지금까지 상 받은 분들</p></a>
+    <a class="card" href="stats/"><div class="ic">STATISTICS</div><h3>대회 통계</h3><p>몇 명이 왔고, 점수는 어땠는지</p></a>
+    <a class="card" href="verify/"><div class="ic">VERIFY</div><h3>상장 진위 확인</h3><p>상장 번호로 진짜인지 확인</p></a>
   </div>
 </div></section>
 <img class="motif" src="assets/img/script-motif-white.png" alt="">
@@ -44,7 +42,7 @@ const c = SLO.contests[0];
 document.getElementById("hname").textContent = c.name.replace(/^SLO\s*/, "");
 document.getElementById("tl").innerHTML = timeline(c);
 const b = [];
-{ const st = regState(c); b.push(`<a class="btn primary" href="register/">${st==="open"?"참가 신청하기":st==="before"?`참가 신청 (${fmt(c.registration[0])} 오픈)`:"참가 신청 마감"}</a>`); }
+{ const st = regState(c); b.push(`<a class="btn primary" href="register/">${st==="open"?"참가 신청하기":st==="before"?`신청은 ${fmt(c.registration[0])}부터`:"참가 신청 마감"}</a>`); }
 b.push(SLO.cafeUrl ? `<a class="btn" href="${esc(SLO.cafeUrl)}">스텔로 네이버 카페</a>` : "");
 b.push(`<a class="btn" href="practice/">연습문제 풀어 보기</a>`);
 document.getElementById("hbtns").innerHTML = b.join("");

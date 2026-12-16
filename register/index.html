@@ -12,20 +12,20 @@
   <div class="card"><div class="status" id="st"></div></div>
 </div></section>
 <section style="padding-top:0"><div class="wrap">
-  <h2>신청 방법 <span class="en">HOW TO APPLY</span></h2>
+  <h2>이렇게 신청해요 <span class="en">HOW TO APPLY</span></h2>
   <div class="grid g3">
-    <div class="card"><h3>1. 구글 계정으로 로그인</h3><p>따로 회원가입은 없습니다. <a href="../my/">내 정보</a>에서 구글 계정으로 로그인하세요.</p></div>
-    <div class="card"><h3>2. 신청서 작성</h3><p>상장에 들어갈 이름, 카페 닉네임, 학년을 적고 개인정보 수집에 동의하면 끝입니다.</p></div>
-    <div class="card"><h3>3. 수험번호 확인</h3><p>신청하면 바로 수험번호가 나옵니다. 내 정보에서 언제든 다시 볼 수 있습니다.</p></div>
+    <div class="card"><h3>1. 구글 계정으로 로그인</h3><p>회원가입은 따로 없어요. <a href="../my/">내 정보</a>에서 구글 계정으로 로그인하면 돼요.</p></div>
+    <div class="card"><h3>2. 신청서 쓰기</h3><p>상장에 넣을 이름, 카페 닉네임, 학년만 적으면 끝이에요.</p></div>
+    <div class="card"><h3>3. 수험번호 확인</h3><p>신청하자마자 수험번호가 나와요. 내 정보에서 언제든 다시 볼 수 있어요.</p></div>
   </div>
 </div></section>
 <section style="padding-top:0"><div class="wrap">
-  <h2>신청 전에 <span class="en">BEFORE YOU APPLY</span></h2>
+  <h2>신청하기 전에 <span class="en">FAQ</span></h2>
   <div class="grid g2">
-    <div class="card"><h3>누가 참가하나요</h3><p>언어학에 관심 있는 누구나 참가할 수 있습니다. 사전 지식은 필요 없습니다. 만 14세 미만은 보호자 동의가 필요합니다.</p></div>
-    <div class="card"><h3>어떻게 치르나요</h3><p id="where"></p></div>
-    <div class="card"><h3>개인정보</h3><p>신청서에 적은 정보는 대회 운영(본인 확인, 결과 안내, 상장 발급)에만 쓰고 대회가 끝나면 정해진 기간 뒤에 지웁니다. 수상자 명단에는 본인이 고른 방식(이름 공개, 닉네임만, 비공개)대로만 실립니다.</p></div>
-    <div class="card"><h3>준비하기</h3><p><a href="../practice/">연습문제</a>와 <a href="../archive/">기출문제</a>로 미리 감을 익혀 보세요.</p></div>
+    <div class="card"><h3>누가 나갈 수 있어요?</h3><p>언어에 관심 있으면 누구나요. 미리 알아야 할 건 없어요. 만 14세 미만이면 보호자 동의만 받아 주세요.</p></div>
+    <div class="card"><h3>어떻게 봐요?</h3><p id="where"></p></div>
+    <div class="card"><h3>제 정보는 어디에 써요?</h3><p>본인 확인, 결과 안내, 상장 만들 때만 쓰고, 대회가 끝나고 얼마 뒤에 지워요. 수상자 명단에는 직접 고른 방식(이름 공개, 닉네임만, 비공개)대로만 올라가요.</p></div>
+    <div class="card"><h3>뭘 준비하면 돼요?</h3><p><a href="../practice/">연습문제</a>나 <a href="../archive/">기출문제</a>를 풀어 보면서 감을 익혀 두면 좋아요.</p></div>
   </div>
 </div></section>
 <script src="../assets/data.js"></script><script src="../assets/site.js"></script>
@@ -33,9 +33,9 @@
 const c = SLO.contests[0], s = regState(c);
 ttl.textContent = c.name + " 참가 신청";
 sub.textContent = "신청 기간 " + fmtY(c.registration[0]) + " – " + fmtY(c.registration[1]) + " · 대회 " + range(c.contest);
-where.innerHTML = '이 사이트의 <a href="../exam/">응시</a> 페이지에서 온라인으로 치릅니다. 시험 시간(' + range(c.contest) + ')에 신청할 때 쓴 구글 계정으로 로그인하면 문제가 열리고, 답도 그 자리에서 씁니다.';
+where.innerHTML = '<a href="../exam/">응시</a> 페이지에서 온라인으로 봐요. 시험 시간(' + range(c.contest) + ')에 신청한 구글 계정으로 로그인하면 문제가 열리고, 답도 거기서 바로 써요.';
 const cta = '<a class="btn primary" style="margin-left:auto" href="../my/">' + (s==="open" ? "로그인하고 신청하기" : "내 정보 보기") + '</a>';
 st.innerHTML = (s==="open" ? '<span class="big open">신청 받는 중</span><span class="muted">마감 '+fmtY(c.registration[1])+' (D-'+Math.max(0,dday(c.registration[1]))+')</span>'
-         : s==="before" ? '<span class="big">D-'+dday(c.registration[0])+'</span><span class="muted">'+fmtY(c.registration[0])+'에 신청을 시작합니다.</span>'
-         : '<span class="big closed">신청이 마감되었습니다</span><span class="muted">다음 대회에서 만나요.</span>') + cta;
+         : s==="before" ? '<span class="big">D-'+dday(c.registration[0])+'</span><span class="muted">'+fmtY(c.registration[0])+'부터 신청할 수 있어요.</span>'
+         : '<span class="big closed">신청이 끝났어요</span><span class="muted">다음 대회에서 만나요!</span>') + cta;
 </script></body></html>
