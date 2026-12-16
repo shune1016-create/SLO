@@ -33,7 +33,7 @@ async function enter() {
   const r = await A.authed('exam');
   if (!r.ok) {
     if (r.error === 'session') return showLogin(ERR.session);
-    let m = ERR[r.error] || '문제가 생겼어요. 잠시 뒤에 다시 시도해 주세요.';
+    let m = ERR[r.error] || '오류가 발생했습니다. 잠시 뒤에 다시 시도해 주십시오.';
     if (r.error === 'not_started' && r.start) m += ` 시작: ${kst(r.start)}`;
     if (r.error === 'not_registered') m += ' <a href="../my/">내 정보로 가기</a>';
     $('login').style.display = ''; $('gbtn').innerHTML = ''; $('err').innerHTML = m;
@@ -50,7 +50,7 @@ function setLocal(o) { localStorage.setItem(LS + S.id, JSON.stringify(o)); }
 
 function open() {
   $('login').style.display = 'none';
-  $('sub').textContent = S.name ? `${S.name} 님, 행운을 빌어요.` : '행운을 빌어요.';
+  $('sub').textContent = S.name ? `${S.name} 님, 행운을 빕니다.` : '행운을 빕니다.';
   $('who').textContent = '수험번호 ' + S.no;
   $('bar').classList.add('on');
   // 서버 답 + 이 기기 답 합치기 (이 기기 쪽이 더 최신일 수 있음)
@@ -63,7 +63,7 @@ function open() {
       ${p.note ? `<p class="muted">${esc(p.note)}</p>` : ''}
       <div class="pages">${Array.from({ length: p.pages }, (_, i) => `<div class="loading" id="pg${p.no}_${i}">문제 불러오는 중…</div>`).join('')}</div>
       ${parts.map(x => `<div class="ans"><label>${x ? `(${esc(x)})` : '답'}</label>
-        <div class="box" contenteditable="plaintext-only" spellcheck="false" data-k="${esc(key(p, x))}" data-ph="여기에 답과 풀이를 쓰세요"></div></div>`).join('')}
+        <div class="box" contenteditable="plaintext-only" spellcheck="false" data-k="${esc(key(p, x))}" data-ph="여기에 답과 풀이를 쓰십시오"></div></div>`).join('')}
     </div></div>`;
   }).join('');
   document.querySelectorAll('.box').forEach(b => {
@@ -85,7 +85,7 @@ async function loadPages() {
     const el = $(`pg${p.no}_${i}`);
     const r = await A.authed('problem', { no: p.no, page: i });
     if (r.ok) { const img = new Image(); img.alt = `문제 #${p.no} ${i + 1}쪽`; img.src = `data:${r.mime};base64,${r.data}`; el.replaceWith(img); }
-    else el.textContent = '문제를 불러오지 못했어요. 새로고침해 주세요.';
+    else el.textContent = '문제를 불러오지 못했습니다. 새로고침해 주십시오.';
   }
 }
 
@@ -108,16 +108,16 @@ async function save(final) {
     $('saveState').textContent = `서버 저장됨 ${new Date(r.savedAt).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul' })}`;
     if (final) { S.submitted = true; showDone(r.savedAt); }
   } else {
-    $('saveState').textContent = '⚠ ' + (ERR[r.error] || '저장 실패') + (r.error === 'network' ? ' (이 기기에는 남아 있어요)' : '');
+    $('saveState').textContent = '⚠ ' + (ERR[r.error] || '저장 실패') + (r.error === 'network' ? ' (이 기기에는 남아 있습니다)' : '');
     if (r.error === 'closed') lockAll();
-    if (r.error === 'session') { $('saveState').textContent = '⚠ 로그인이 만료되었어요. 답은 이 기기에 남아 있어요. 새로고침해서 다시 로그인해 주세요.'; }
+    if (r.error === 'session') { $('saveState').textContent = '⚠ 로그인이 만료되었습니다. 답은 이 기기에 남아 있습니다. 새로고침한 뒤 다시 로그인해 주십시오.'; }
   }
   return r;
 }
 
 function showDone(at) {
   const d = $('doneCard'); d.style.display = 'block';
-  d.innerHTML = `<h3 style="color:#8fe3a8">✓ 답안이 제출되었어요</h3><p>${at ? new Date(at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) + '에 제출했어요. ' : ''}마감 전까지는 고쳐서 다시 제출할 수 있어요.</p>`;
+  d.innerHTML = `<h3 style="color:#8fe3a8">✓ 답안이 제출되었습니다</h3><p>${at ? new Date(at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) + '에 제출했습니다. ' : ''}마감 전까지는 수정해서 다시 제출할 수 있습니다.</p>`;
   $('submitBtn').textContent = '다시 제출';
 }
 
@@ -137,7 +137,7 @@ function tick() {
 
 $('submitBtn').onclick = () => {
   const a = collect(), n = Object.values(a).filter(v => v.trim()).length;
-  $('mtext').textContent = `${Object.keys(a).length}칸 중 ${n}칸에 답을 썼어요. 마감 전까지는 다시 제출할 수 있어요.`;
+  $('mtext').textContent = `${Object.keys(a).length}칸 중 ${n}칸에 답을 썼습니다. 마감 전까지는 다시 제출할 수 있습니다.`;
   $('modal').classList.add('on');
 };
 $('mno').onclick = () => $('modal').classList.remove('on');

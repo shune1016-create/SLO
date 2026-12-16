@@ -14,7 +14,7 @@
 <section style="padding-top:0"><div class="wrap">
   <h2>신청 방법 <span class="en">HOW TO APPLY</span></h2>
   <div class="grid g3">
-    <div class="card"><h3>1. 구글 계정으로 로그인</h3><p>따로 회원가입은 없습니다. <a href="../my/">내 정보</a>에서 구글 계정으로 로그인하세요.</p></div>
+    <div class="card"><h3>1. 구글 계정으로 로그인</h3><p>따로 회원가입은 없습니다. <a href="../my/">내 정보</a>에서 구글 계정으로 로그인하십시오.</p></div>
     <div class="card"><h3>2. 신청서 작성</h3><p>상장에 들어갈 이름, 카페 닉네임, 학년을 적고 개인정보 수집에 동의하면 끝입니다.</p></div>
     <div class="card"><h3>3. 수험번호 확인</h3><p>신청하면 바로 수험번호가 나옵니다. 내 정보에서 언제든 다시 볼 수 있습니다.</p></div>
   </div>
@@ -22,10 +22,10 @@
 <section style="padding-top:0"><div class="wrap">
   <h2>신청 전에 <span class="en">BEFORE YOU APPLY</span></h2>
   <div class="grid g2">
-    <div class="card"><h3>누가 참가하나요</h3><p>언어학에 관심 있는 누구나 참가할 수 있습니다. 사전 지식은 필요 없습니다. 만 14세 미만은 보호자 동의가 필요합니다.</p></div>
-    <div class="card"><h3>어떻게 치르나요</h3><p id="where"></p></div>
+    <div class="card"><h3>참가 대상</h3><p>언어학에 관심 있는 누구나 참가할 수 있습니다. 사전 지식은 필요 없습니다. 만 14세 미만은 보호자 동의가 필요합니다.</p></div>
+    <div class="card"><h3>응시 방법</h3><p id="where"></p></div>
     <div class="card"><h3>개인정보</h3><p>신청서에 적은 정보는 대회 운영(본인 확인, 결과 안내, 상장 발급)에만 쓰고 대회가 끝나면 정해진 기간 뒤에 지웁니다. 수상자 명단에는 본인이 고른 방식(이름 공개, 닉네임만, 비공개)대로만 실립니다.</p></div>
-    <div class="card"><h3>준비하기</h3><p><a href="../practice/">연습문제</a>와 <a href="../archive/">기출문제</a>로 미리 감을 익혀 보세요.</p></div>
+    <div class="card"><h3>준비하기</h3><p><a href="../practice/">연습문제</a>와 <a href="../archive/">기출문제</a>로 미리 감을 익혀 보십시오.</p></div>
   </div>
 </div></section>
 <script src="../assets/data.js"></script><script src="../assets/site.js"></script>
@@ -37,5 +37,5 @@ where.innerHTML = '이 사이트의 <a href="../exam/">응시</a> 페이지에�
 const cta = '<a class="btn primary" style="margin-left:auto" href="../my/">' + (s==="open" ? "로그인하고 신청하기" : "내 정보 보기") + '</a>';
 st.innerHTML = (s==="open" ? '<span class="big open">신청 받는 중</span><span class="muted">마감 '+fmtY(c.registration[1])+' (D-'+Math.max(0,dday(c.registration[1]))+')</span>'
          : s==="before" ? '<span class="big">D-'+dday(c.registration[0])+'</span><span class="muted">'+fmtY(c.registration[0])+'에 신청을 시작합니다.</span>'
-         : '<span class="big closed">신청이 마감되었습니다</span><span class="muted">다음 대회에서 만나요.</span>') + cta;
+         : '<span class="big closed">신청이 마감되었습니다</span><span class="muted">다음 대회에서 뵙겠습니다.</span>') + cta;
 </script></body></html>

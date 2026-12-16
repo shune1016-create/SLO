@@ -9,7 +9,7 @@
 </head><body data-root="../" data-page="my">
 <div class="wrap page-head"><div class="eyebrow">My Page</div><h1>내 정보</h1><p id="sub">구글 계정으로 로그인하면 참가 신청을 하고 수험번호를 볼 수 있습니다.</p></div>
 <section style="padding-top:28px"><div class="wrap" id="main">
-  <div class="card login" id="loginCard"><h3>로그인</h3><p>따로 회원가입은 없습니다. 구글 계정으로 들어오세요.</p>
+  <div class="card login" id="loginCard"><h3>로그인</h3><p>따로 회원가입은 없습니다. 구글 계정으로 로그인하십시오.</p>
     <div id="gbtn" style="margin-top:14px;min-height:44px"></div><div class="err" id="err"></div></div>
 </div></section>
 <script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/auth.js"></script>
@@ -22,7 +22,7 @@ const GRADES = ['초등학생', '중1', '중2', '중3', '고1', '고2', '고3', 
 let M = null;
 
 function showLogin(msg) {
-  main.innerHTML = `<div class="card login"><h3>로그인</h3><p>따로 회원가입은 없습니다. 구글 계정으로 들어오세요.</p>
+  main.innerHTML = `<div class="card login"><h3>로그인</h3><p>따로 회원가입은 없습니다. 구글 계정으로 로그인하십시오.</p>
     <div id="gbtn" style="margin-top:14px;min-height:44px"></div><div class="err" id="err">${msg ? esc(msg) : ''}</div></div>`;
   A.signIn(document.getElementById('gbtn'), r => render(r), m => document.getElementById('err').textContent = m);
 }
@@ -37,9 +37,9 @@ function render(r) {
   M = r;
   if (!r.me) return r.regState === 'open' ? form() : notRegistered();
   const p = r.me, now = r.now;
-  const exam = now < r.start ? `시험은 ${ms(r.start)}에 열려요 (D-${Math.ceil((r.start - now) / 864e5)}).`
-    : now <= r.end ? '지금 응시할 수 있어요.' : '시험이 끝났어요.';
-  sub.textContent = `${p.name} 님, ${c.name}에 신청되어 있어요.`;
+  const exam = now < r.start ? `시험은 ${ms(r.start)}에 시작됩니다 (D-${Math.ceil((r.start - now) / 864e5)}).`
+    : now <= r.end ? '지금 응시할 수 있습니다.' : '시험이 종료되었습니다.';
+  sub.textContent = `${p.name} 님, ${c.name}에 신청되어 있습니다.`;
   main.innerHTML = head() + `
   <div class="card"><div class="ticket">
     <div><div class="no">수험번호</div><div class="big">${esc(p.no)}</div></div>
@@ -64,29 +64,29 @@ function render(r) {
 
 function notRegistered() {
   sub.textContent = '';
-  const msg = M.regState === 'before' ? `참가 신청은 ${ms(M.regStart)}에 열려요. 그때 다시 와 주세요.` : '신청 기간이 끝났어요. 신청 내역이 없어요.';
-  main.innerHTML = head() + emptyBox('아직 신청하지 않았어요', msg);
+  const msg = M.regState === 'before' ? `참가 신청은 ${ms(M.regStart)}에 시작됩니다.` : '신청 기간이 끝났습니다. 신청 내역이 없습니다.';
+  main.innerHTML = head() + emptyBox('신청 내역이 없습니다', msg);
   bindOut();
 }
 
 function form(p) {
   p = p || {};
-  sub.textContent = `${c.name} 참가 신청서예요. 신청 기간: ${day(M.regStart)} – ${day(M.regEnd)}`;
+  sub.textContent = `${c.name} 참가 신청서입니다. 신청 기간: ${day(M.regStart)} – ${day(M.regEnd)}`;
   const pub = p.publish || '닉네임만';
   main.innerHTML = head() + `<div class="card"><h3>${p.no ? '신청 정보 고치기' : '참가 신청'}</h3>
   <form class="form" id="f">
     <div><label class="f">상장에 들어갈 이름 *</label><input class="in" name="name" maxlength="30" value="${esc(p.name || '')}" placeholder="실명 또는 쓰고 싶은 이름"></div>
     <div><label class="f">스텔로 카페 닉네임 *</label><input class="in" name="nick" maxlength="30" value="${esc(p.nick || '')}"></div>
     <div><label class="f">학년</label><select class="in" name="grade">${GRADES.map(g => `<option${g === p.grade ? ' selected' : ''}>${g}</option>`).join('')}</select></div>
-    <div><label class="f">수상하면 명단에 어떻게 실을까요?</label><div class="radios">
+    <div><label class="f">수상 시 명단 공개 방식</label><div class="radios">
       ${['이름 공개', '닉네임만', '비공개'].map(x => `<label><input type="radio" name="publish" value="${x}"${x === pub ? ' checked' : ''}>${x}</label>`).join('')}</div></div>
-    <label class="chk"><input type="checkbox" name="under14"${p.under14 ? ' checked' : ''}> 만 14세 미만이에요</label>
-    <label class="chk" id="gwrap" style="display:${p.under14 ? 'flex' : 'none'}"><input type="checkbox" name="guardian"${p.under14 ? ' checked' : ''}> 보호자(부모님 등)가 신청과 개인정보 수집에 동의했어요</label>
+    <label class="chk"><input type="checkbox" name="under14"${p.under14 ? ' checked' : ''}> 만 14세 미만입니다</label>
+    <label class="chk" id="gwrap" style="display:${p.under14 ? 'flex' : 'none'}"><input type="checkbox" name="guardian"${p.under14 ? ' checked' : ''}> 보호자(부모님 등)가 신청과 개인정보 수집에 동의했습니다</label>
     <div class="consent"><b>개인정보 수집·이용 안내</b><br>
       수집 항목: 구글 계정 이메일, 상장용 이름, 카페 닉네임, 학년<br>
       목적: 본인 확인, 응시, 결과 안내, 상장 발급 · 보관: 대회가 끝난 뒤 정해진 기간까지<br>
-      동의하지 않을 수 있지만, 동의하지 않으면 참가할 수 없어요.</div>
-    <label class="chk"><input type="checkbox" name="consent"${p.no ? ' checked' : ''}> 위 내용에 동의해요 *</label>
+      동의를 거부할 수 있으나, 동의하지 않으면 참가할 수 없습니다.</div>
+    <label class="chk"><input type="checkbox" name="consent"${p.no ? ' checked' : ''}> 위 내용에 동의합니다 *</label>
     <div class="btns" style="margin-top:4px"><button class="btn primary" id="sb">${p.no ? '저장' : '신청하기'}</button>${p.no ? '<button type="button" class="btn" id="cancel">취소</button>' : ''}</div>
     <div class="err" id="err"></div>
   </form></div>`;
@@ -101,7 +101,7 @@ function form(p) {
       name: f.name.value, nick: f.nick.value, grade: f.grade.value, publish: f.publish.value,
       under14: f.under14.checked, guardian: f.guardian.checked, consent: f.consent.checked } });
     b.disabled = false; b.textContent = p.no ? '저장' : '신청하기';
-    if (!r.ok) { if (r.error === 'session') return showLogin(A.ERR.session); document.getElementById('err').textContent = A.ERR[r.error] || '문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.'; return; }
+    if (!r.ok) { if (r.error === 'session') return showLogin(A.ERR.session); document.getElementById('err').textContent = A.ERR[r.error] || '오류가 발생했습니다. 잠시 뒤 다시 시도해 주십시오.'; return; }
     render(Object.assign(r, { email: M.email }));
   };
 }

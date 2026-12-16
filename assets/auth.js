@@ -8,18 +8,18 @@ const DEV = sessionStorage.getItem('slo-dev') === '1';
 const KEY = 'slo-session';
 
 const ERR = {
-  bad_google: '구글 로그인을 확인하지 못했어요. 다시 시도해 주세요.',
-  session: '로그인이 만료되었어요. 다시 로그인해 주세요.',
-  not_registered: '참가 신청 내역이 없어요. 먼저 내 정보에서 신청해 주세요.',
-  not_started: '아직 시험 시간이 아니에요.',
-  closed: '마감 시간이 지나 저장할 수 없어요.',
-  reg_before: '아직 신청 기간이 아니에요.',
-  reg_closed: '신청 기간이 끝났어요.',
-  form_missing: '이름과 카페 닉네임을 적어 주세요.',
-  form_consent: '개인정보 수집·이용에 동의해야 신청할 수 있어요.',
-  form_guardian: '만 14세 미만은 보호자 동의가 필요해요.',
-  network: '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.',
-  no_api: '신청·응시 서버가 아직 연결되지 않았어요. 곧 열립니다.'
+  bad_google: '구글 로그인을 확인하지 못했습니다. 다시 시도해 주십시오.',
+  session: '로그인이 만료되었습니다. 다시 로그인해 주십시오.',
+  not_registered: '참가 신청 내역이 없습니다. 먼저 내 정보에서 신청해 주십시오.',
+  not_started: '아직 시험 시간이 아닙니다.',
+  closed: '마감 시간이 지나 저장할 수 없습니다.',
+  reg_before: '아직 신청 기간이 아닙니다.',
+  reg_closed: '신청 기간이 끝났습니다.',
+  form_missing: '이름과 카페 닉네임을 입력해 주십시오.',
+  form_consent: '개인정보 수집·이용에 동의해야 신청할 수 있습니다.',
+  form_guardian: '만 14세 미만은 보호자 동의가 필요합니다.',
+  network: '서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주십시오.',
+  no_api: '신청·응시 서버가 아직 연결되지 않았습니다. 곧 열립니다.'
 };
 
 async function call(action, body = {}) {
@@ -51,7 +51,7 @@ async function useCredential(cred) {
 let gisLoaded = null;
 function signIn(el, onDone, onErr) {
   if (!API) { el.innerHTML = `<p class="muted">${ERR.no_api}</p>`; return; }
-  const done = async cred => { const r = await useCredential(cred); r.ok ? onDone(r) : onErr && onErr(ERR[r.error] || '로그인에 실패했어요.'); };
+  const done = async cred => { const r = await useCredential(cred); r.ok ? onDone(r) : onErr && onErr(ERR[r.error] || '로그인에 실패했습니다.'); };
   if (DEV || !SLO.googleClientId) {
     if (!DEV) { el.innerHTML = `<p class="muted">${ERR.no_api}</p>`; return; }
     el.innerHTML = `<div class="row"><input class="in" style="text-transform:none" id="devEmail" placeholder="(테스트) 이메일"><button class="btn primary" id="devGo">테스트 로그인</button></div>`;
@@ -65,7 +65,7 @@ function signIn(el, onDone, onErr) {
   gisLoaded.then(() => {
     google.accounts.id.initialize({ client_id: SLO.googleClientId, callback: x => done(x.credential), auto_select: true, ux_mode: 'popup' });
     google.accounts.id.renderButton(el, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'signin_with', locale: 'ko', width: 260 });
-  }).catch(() => { el.innerHTML = `<p class="muted">구글 로그인을 불러오지 못했어요. 새로고침해 주세요.</p>`; });
+  }).catch(() => { el.innerHTML = `<p class="muted">구글 로그인을 불러오지 못했습니다. 새로고침해 주십시오.</p>`; });
 }
 
 function signOut() {

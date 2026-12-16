@@ -38,7 +38,7 @@ dt{font-weight:300;opacity:.7}dd{margin:0;font-weight:400}
 <h1>상장 진위 확인</h1>
 <form id="f"><input id="q" placeholder="상장 고유번호 (예: 2027-1-041-XSRZ-101)" autocomplete="off" spellcheck="false"><button>확인</button></form>
 <div class="card" id="r"></div>
-<div class="note">SLO는 스텔로 회원 먀아가 개인적으로 주최하는 언어학 올림피아드예요.<br>스텔로 커뮤니티의 공식 행사가 아니며, 대회는 SLO 공식 사이트에서 진행돼요.</div>
+<div class="note">SLO는 스텔로 회원 먀아가 개인적으로 주최하는 언어학 올림피아드입니다.<br>스텔로 커뮤니티의 공식 행사가 아니며, 대회는 SLO 공식 사이트에서 진행됩니다.</div>
 <div class="foot">SLO ORGANIZING COMMITTEE</div>
 <a class="home" href="../">← SLO 홈으로</a>
 </div>
@@ -59,7 +59,7 @@ async function check(raw){
     <dl><dt>대회</dt><dd>${esc(e.c)}</dd><dt>수상자</dt><dd>${esc(e.n)}</dd><dt>시상일</dt><dd>${esc(e.d)}</dd><dt>고유번호</dt><dd class="id">${esc(id)}</dd></dl>`;
   } else {
     r.className='card on bad';
-    r.innerHTML=`<div class="st">✕ 등록되지 않은 번호입니다</div><div class="msg">고유번호를 다시 확인해 주세요.<br>상장 오른쪽 위에 적힌 번호를 그대로 입력하면 됩니다.</div><dl><dt>입력</dt><dd class="id">${esc(id)}</dd></dl>`;
+    r.innerHTML=`<div class="st">✕ 등록되지 않은 번호입니다</div><div class="msg">고유번호를 다시 확인해 주십시오.<br>상장 오른쪽 위에 적힌 번호를 그대로 입력하면 됩니다.</div><dl><dt>입력</dt><dd class="id">${esc(id)}</dd></dl>`;
   }
 }
 document.getElementById('f').onsubmit=ev=>{ev.preventDefault();const v=document.getElementById('q').value;history.replaceState(null,'','?id='+encodeURIComponent(v.trim().toUpperCase()));check(v)};
