@@ -51,5 +51,10 @@ window.SLO = {
   /* 연습문제. 파일은 files/practice/ 에 올리고 여기 한 줄씩 추가합니다. */
   practice: [
     // { title: "○○어 수사", area: "수사", level: "★★", problem: "files/practice/xx.pdf", solution: "files/practice/xx-sol.pdf", note: "" },
+    { title: "#1 스와힐리어 동사", area: "형태론", level: "★", problem: "files/practice/swahili.pdf", solution: "files/practice/swahili-sol.pdf", note: "한 단어 동사를 주어·시제·목적어로 나누어 보세요." },
+    { title: "#2 터키어 모음조화", area: "음운론", level: "★★", problem: "files/practice/turkish.pdf", solution: "files/practice/turkish-sol.pdf", note: "접미사의 모음이 어떻게 바뀌는지 찾아보세요." },
+    { title: "#3 조지아 문자", area: "문자", level: "★★", problem: "files/practice/georgian.pdf", solution: "files/practice/georgian-sol.pdf", note: "나라 이름으로 낯선 문자를 해독해 보세요." },
+    { title: "#4 웨일스어 자음 변이", area: "음운·형태", level: "★★★", problem: "files/practice/welsh.pdf", solution: "files/practice/welsh-sol.pdf", note: "‘나의, 너의, 그의, 그녀의’ 뒤에서 첫소리가 바뀝니다." },
+    { title: "#5 리스펠로나트 의지와 양태", area: "통사·인공어", level: "★★★★", problem: "files/practice/lisfelonatu.pdf", solution: "files/practice/lisfelonatu-sol.pdf", note: "의지가 있었는지에 따라 주어의 모양이 달라지는 인공어입니다." },
   ]
 };
