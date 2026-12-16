@@ -17,8 +17,8 @@ document.body.prepend(nav);
 nav.querySelector(".burger").onclick = () => nav.querySelector(".menu").classList.toggle("open");
 // footer
 const f = document.createElement("footer");
-f.innerHTML = `<div class="wrap"><img src="${R}assets/img/slo_logo_white.png" alt=""><img src="${R}assets/img/stelo_e_mark_white.png" alt="">
-  <div>스텔로 언어학 올림피아드 · Stelo Linguistics Olympiad<br>SLO Organizing Committee · Stelo Community</div>
+f.innerHTML = `<div class="wrap"><img src="${R}assets/img/slo_logo_white.png" alt="">
+  <div>스텔로 언어학 올림피아드 · Stelo Linguistics Olympiad<br>개인 주최 대회 · 주최 먀아 · 스텔로 커뮤니티 공식 행사가 아닙니다</div>
   <div class="r">© ${new Date().getFullYear()} SLO</div></div>`;
 document.body.append(f);
 
