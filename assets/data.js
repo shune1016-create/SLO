@@ -18,6 +18,7 @@ window.SLO = {
       registration: ["2027-01-04", "2027-01-31"],
       contest: ["2027-02-13", "2027-02-14"],
       awards: "2027-02-17",
+      trailer: "dXNFFe8KXvM",   // 유튜브 트레일러 영상 ID (홈 상단에 표시, 없으면 비워 두기)
       venue: "SLO 공식 사이트 (온라인)",
       organizer: ["먀아"],
       authors: ["먀아", "트레오", "천랑", "Volulo", "Qlet Klet"],
