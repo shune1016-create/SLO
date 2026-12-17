@@ -33,7 +33,7 @@
 const c = SLO.contests[0], s = regState(c);
 ttl.textContent = c.name + " 참가 신청";
 sub.textContent = "신청 기간 " + fmtY(c.registration[0]) + " – " + fmtY(c.registration[1]) + " · 대회 " + range(c.contest);
-where.innerHTML = '이 사이트의 <a href="../exam/">응시</a> 페이지에서 온라인으로 치릅니다. 시험 시간(' + range(c.contest) + ')에 신청할 때 쓴 구글 계정으로 로그인하면 문제가 열리고, 답도 그 자리에서 씁니다.';
+where.innerHTML = '이 사이트의 <a href="../exam/">응시</a> 페이지에서 온라인으로 치릅니다. 시험 기간(' + range(c.contest) + ', ' + c.examHours[0] + ' ~ ' + c.examHours[1] + ') 안에 원하는 때 신청한 구글 계정으로 로그인해 시작하면, 그때부터 ' + (c.examMinutes/60) + '시간 동안 응시할 수 있습니다.';
 const cta = '<a class="btn primary" style="margin-left:auto" href="../my/">' + (s==="open" ? "로그인하고 신청하기" : "내 정보 보기") + '</a>';
 st.innerHTML = (s==="open" ? '<span class="big open">신청 받는 중</span><span class="muted">마감 '+fmtY(c.registration[1])+' (D-'+Math.max(0,dday(c.registration[1]))+')</span>'
          : s==="before" ? '<span class="big">D-'+dday(c.registration[0])+'</span><span class="muted">'+fmtY(c.registration[0])+'에 신청을 시작합니다.</span>'

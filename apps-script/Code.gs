@@ -8,7 +8,7 @@
  * 설치 방법은 SETUP.md 를 보세요.
  */
 
-const VERSION = '2026-12-17-admin';
+const VERSION = '2026-12-17-timer';
 const SHEET = { CONFIG: '설정', PEOPLE: '응시자', PROBLEMS: '문제', ANSWERS: '답안', LOG: '기록' };
 const SESSION_HOURS = 12;
 const MAX_ANSWER_CHARS = 20000;
@@ -104,12 +104,12 @@ function me_(req) {
   return {
     ok: true, now: now, email: w.email, regState: reg, regStart: c.regStart, regEnd: c.regEnd,
     start: c.start, end: c.end, title: c.title,
-    me: p ? publicPerson_(p) : null, admin: w.admin
+    me: p ? publicPerson_(p) : null, admin: w.admin, duration: c.duration
   };
 }
 
 function publicPerson_(p) {
-  return { no: p.no, name: p.name, nick: p.nick, grade: p.grade, publish: p.publish, under14: p.under14, at: p.at, state: p.state, cert: p.cert, submitted: !!p.final };
+  return { no: p.no, started: !!p.first, name: p.name, nick: p.nick, grade: p.grade, publish: p.publish, under14: p.under14, at: p.at, state: p.state, cert: p.cert, submitted: !!p.final };
 }
 
 function register_(req) {
@@ -425,8 +425,8 @@ function setup() {
   installPurgeTrigger_();
   mk(SHEET.PEOPLE, [PEOPLE_HEAD]);
   mk(SHEET.PROBLEMS, [
-    ['번호', '제목', '배점', '소문항', '이미지 파일 ID', '안내'],
-    [1, '연습 문제', 10, 'a,b', '', '이미지 파일 ID 칸에 드라이브 파일 ID를 쉼표로 넣으세요']
+    ['번호', '제목', '배점', '소문항', '이미지 파일 ID', '안내'],  // 안내: 응시 화면 문제 제목 아래에 보이는 문구(비워 두면 안 보임)
+    [1, '연습 문제', 10, 'a,b', '', '']
   ]);
   mk(SHEET.ANSWERS, [['수험번호', '저장 시각', '최종 제출', '제출 횟수']]);
   mk(SHEET.LOG, [['시각', '수험번호', '종류', '답안(JSON)']]);
