@@ -271,3 +271,21 @@ html.motion .hero .btns>*:nth-child(2){animation-delay:.68s}
 @keyframes m-drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
 html.motion .hero~*{animation:m-rise .7s 1.25s ease-out both}
 @keyframes m-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* 히어로 트레일러: 데스크탑은 오른쪽에 원근 기울임(왼쪽 변이 짧은 사다리꼴), 모바일은 버튼 아래 */
+.hero .wrap{grid-template-columns:auto auto 1fr}
+.trailer-wrap{justify-self:end;width:min(460px,100%);perspective:1100px}
+.trailer{position:relative;display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line2);
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04);transform:rotateY(-24deg) rotateX(4deg);transform-origin:100% 50%;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.trailer-wrap:hover .trailer,.trailer-wrap.on .trailer{transform:rotateY(-6deg)}
+.trailer-wrap.on .trailer{transform:none}
+.trailer img,.trailer iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;display:block}
+.trailer img{filter:brightness(.85)}
+.trailer .play{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(8,7,11,.55);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:transform .2s,background .2s}
+.trailer .play::after{content:"";position:absolute;left:23px;top:18px;border-left:16px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent}
+.trailer:hover .play{transform:scale(1.08);background:rgba(8,7,11,.75)}
+.trailer .tl{position:absolute;left:14px;bottom:11px;font:300 11px Paperlogy,sans-serif;letter-spacing:.35em;color:rgba(255,255,255,.8)}
+@media(max-width:1100px){.trailer-wrap{width:min(380px,100%)}}
+@media(max-width:960px){.hero .wrap{grid-template-columns:auto 1fr}.trailer-wrap{grid-column:1/-1;justify-self:center;width:min(560px,100%);perspective:700px}.trailer{transform:rotateX(28deg);transform-origin:50% 100%}.trailer-wrap:hover .trailer{transform:rotateX(12deg)}}
+@media(max-width:760px){.trailer-wrap{margin-top:8px}}
+html.motion .trailer-wrap{animation:m-fade .9s .7s ease-out both}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
