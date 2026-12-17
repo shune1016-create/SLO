@@ -23,7 +23,7 @@ window.SLO = {
       authors: ["먀아", "트레오", "천랑", "Volulo", "Qlet Klet"],
       testsolvers: ["RoN", "마궤"],
       design: ["먀아"],
-      examHours: ["00:00", "22:00"],   // 첫날 시작 시각, 마지막 날 종료 시각 (시트와 같게)
+      examHours: ["00:00", "24:00"],   // 첫날 시작 시각, 마지막 날 종료 시각 (시트와 같게)
       examMinutes: 180,   // 개인 응시 시간(분). 시트 설정 탭의 '개인 제한시간(분)'과 같게
       problemCount: 6,
       totalPoints: 100,
