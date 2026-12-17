@@ -246,7 +246,9 @@ function config_() {
     start: t(m['시험 시작']),
     end: t(m['시험 종료']),
     duration: Number(m['개인 제한시간(분)'] || 0),
-    grace: Number(m['유예(초)'] || 120) * 1000
+    grace: Number(m['유예(초)'] || 120) * 1000,
+    awards: t(m['시상일']),
+    keepDays: Number(m['보관 기간(일)'] || 365)
   };
 }
 
@@ -336,6 +338,37 @@ function json_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
+/* ───────── 자동 파기 ─────────
+ * 매일 한 번 트리거로 돌아갑니다. 시상일로부터 '보관 기간(일)'이 지나면
+ * 응시자·답안·기록 탭의 내용(머리글 제외)을 모두 지웁니다.
+ * 상장 진위 확인 정보는 이 시트가 아니라 사이트(verify/)에 있으므로 그대로 남습니다.
+ */
+function purgeExpired() {
+  const c = config_();
+  if (!c.awards || isNaN(c.awards)) return 'no_awards_date';
+  const due = c.awards + c.keepDays * 864e5;
+  if (Date.now() < due) return 'not_yet';
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  let n = 0;
+  try {
+    [SHEET.PEOPLE, SHEET.ANSWERS, SHEET.LOG].forEach(name => {
+      const sh = sheet_(name);
+      const rows = sh.getLastRow() - 1;
+      if (rows > 0) { sh.deleteRows(2, rows); n += rows; }
+    });
+  } finally {
+    lock.releaseLock();
+  }
+  if (n) console.log('자동 파기: ' + n + '행 삭제');
+  return 'purged ' + n;
+}
+
+function installPurgeTrigger_() {
+  const has = ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'purgeExpired');
+  if (!has) ScriptApp.newTrigger('purgeExpired').timeBased().everyDays(1).atHour(4).inTimezone('Asia/Seoul').create();
+}
+
 /* ───────── 처음 한 번 실행: 탭과 예시 데이터 만들기 ───────── */
 
 function setup() {
@@ -356,8 +389,17 @@ function setup() {
     ['시험 시작', '2027-02-13T10:00:00+09:00', '이 시각 전에는 문제가 열리지 않음'],
     ['시험 종료', '2027-02-14T22:00:00+09:00', '이 시각이 지나면 저장 불가'],
     ['개인 제한시간(분)', 0, '0이면 시험 종료 시각까지. 예: 240이면 처음 들어온 때부터 4시간'],
-    ['유예(초)', 120, '마감 직후 네트워크 지연을 봐주는 시간']
+    ['유예(초)', 120, '마감 직후 네트워크 지연을 봐주는 시간'],
+    ['시상일', '2027-02-17T00:00:00+09:00', '자동 파기 기준일'],
+    ['보관 기간(일)', 365, '시상일로부터 이 기간이 지나면 응시자·답안·기록을 자동으로 지움']
   ]);
+  // 예전 버전으로 만든 설정 탭에 새 항목 보충
+  const cs = ss.getSheetByName(SHEET.CONFIG);
+  const have = cs.getDataRange().getValues().map(r => String(r[0]).trim());
+  [['시상일', '2027-02-17T00:00:00+09:00', '자동 파기 기준일'],
+   ['보관 기간(일)', 365, '시상일로부터 이 기간이 지나면 응시자·답안·기록을 자동으로 지움']]
+    .forEach(r => { if (have.indexOf(r[0]) < 0) cs.appendRow(r); });
+  installPurgeTrigger_();
   mk(SHEET.PEOPLE, [PEOPLE_HEAD]);
   mk(SHEET.PROBLEMS, [
     ['번호', '제목', '배점', '소문항', '이미지 파일 ID', '안내'],
