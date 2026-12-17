@@ -26,7 +26,7 @@ function doPost(e) {
   try {
     const f = {
       status: status_, auth: auth_, me: me_, register: register_,
-      exam: exam_, problem: problem_, save: save_
+      exam: exam_, problem: problem_, save: save_, admin: admin_
     }[req.action];
     return json_(f ? f(req) : { ok: false, error: 'bad_action' });
   } catch (err) {
@@ -88,7 +88,7 @@ function session_(tok) {
 function who_(req) {
   const email = session_(req.session);
   if (!email) return { ok: false, error: 'session' };
-  return { ok: true, email: email, person: findPerson_(email) };
+  return { ok: true, email: email, person: findPerson_(email), admin: config_().admins.indexOf(email) >= 0 };
 }
 
 /* ───────── 내 정보 · 참가 신청 ───────── */
@@ -103,7 +103,7 @@ function me_(req) {
   return {
     ok: true, now: now, email: w.email, regState: reg, regStart: c.regStart, regEnd: c.regEnd,
     start: c.start, end: c.end, title: c.title,
-    me: p ? publicPerson_(p) : null
+    me: p ? publicPerson_(p) : null, admin: w.admin
   };
 }
 
@@ -116,8 +116,8 @@ function register_(req) {
   if (!w.ok) return w;
   const c = config_();
   const now = Date.now();
-  if (now < c.regStart) return { ok: false, error: 'reg_before' };
-  if (now > c.regEnd) return { ok: false, error: 'reg_closed' };
+  if (!w.admin && now < c.regStart) return { ok: false, error: 'reg_before' };
+  if (!w.admin && now > c.regEnd) return { ok: false, error: 'reg_closed' };
   const f = req.form || {};
   const clean = (v, n) => String(v || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
   const name = clean(f.name, 30), nick = clean(f.nick, 30), grade = clean(f.grade, 20);
@@ -159,11 +159,11 @@ function exam_(req) {
   if (!p || p.state === '취소') return { ok: false, error: 'not_registered' };
   const c = config_();
   const now = Date.now();
-  if (now < c.start) return { ok: false, error: 'not_started', start: c.start, now: now };
+  if (!w.admin && now < c.start) return { ok: false, error: 'not_started', start: c.start, now: now };
   if (!p.first && now <= c.end) { p.first = now; setPerson_(p.row, { '첫 접속': new Date(now) }); }
-  const deadline = deadline_(c, p);
+  const deadline = w.admin ? Math.max(deadline_(c, p), now + 3 * 3600e3) : deadline_(c, p);
   return {
-    ok: true, now: now, start: c.start, end: c.end, deadline: deadline,
+    ok: true, now: now, start: c.start, end: c.end, deadline: deadline, admin: w.admin,
     closed: now > deadline + c.grace, no: p.no, name: p.name, submitted: !!p.final,
     problems: problems_().map(x => ({ no: x.no, title: x.title, points: x.points, parts: x.parts, note: x.note, pages: x.files.length })),
     answers: latestAnswers_(p.no)
@@ -174,8 +174,7 @@ function problem_(req) {
   const w = who_(req);
   if (!w.ok) return w;
   const p = w.person;
-  if (!p || !p.first) return { ok: false, error: 'not_started' };
-  if (Date.now() < config_().start) return { ok: false, error: 'not_started' };
+  if (!w.admin && (!p || !p.first || Date.now() < config_().start)) return { ok: false, error: 'not_started' };
   const pr = problems_().find(x => String(x.no) === String(req.no));
   if (!pr) return { ok: false, error: 'no_problem' };
   const i = Number(req.page || 0);
@@ -191,8 +190,8 @@ function save_(req) {
   if (!p) return { ok: false, error: 'not_registered' };
   const c = config_();
   const now = Date.now();
-  if (now < c.start || !p.first) return { ok: false, error: 'not_started' };
-  const deadline = deadline_(c, p);
+  if (!w.admin && (now < c.start || !p.first)) return { ok: false, error: 'not_started' };
+  const deadline = w.admin ? now + 3 * 3600e3 : deadline_(c, p);
   if (now > deadline + c.grace) return { ok: false, error: 'closed', deadline: deadline };
 
   const keys = answerKeys_();
@@ -231,6 +230,26 @@ function save_(req) {
   return { ok: true, savedAt: now, final: final, deadline: deadline };
 }
 
+/* ───────── 관리자 현황 ───────── */
+
+function admin_(req) {
+  const w = who_(req);
+  if (!w.ok) return w;
+  if (!w.admin) return { ok: false, error: 'not_admin' };
+  const c = config_();
+  const rows = sheet_(SHEET.PEOPLE).getDataRange().getValues();
+  const h = headerIndex_(rows[0]);
+  const ms = v => (v instanceof Date ? v.getTime() : (v ? new Date(v).getTime() : 0));
+  const people = rows.slice(1).filter(r => r[h['이메일']]).map(r => ({
+    no: String(r[h['수험번호']]), email: String(r[h['이메일']]), name: String(r[h['이름']] || ''),
+    nick: String(r[h['카페 닉네임']] || ''), grade: String(r[h['학년']] || ''), publish: String(r[h['명단 공개']] || ''),
+    under14: String(r[h['14세 미만']] || ''), state: String(r[h['상태']] || ''),
+    at: ms(r[h['신청 시각']]), first: ms(r[h['첫 접속']]), last: ms(r[h['마지막 저장']]), final: ms(r[h['최종 제출']])
+  }));
+  return { ok: true, now: Date.now(), config: { title: c.title, regStart: c.regStart, regEnd: c.regEnd, start: c.start, end: c.end, awards: c.awards },
+    problems: problems_().map(x => ({ no: x.no, title: x.title, points: x.points, parts: x.parts, pages: x.files.length })), people: people };
+}
+
 /* ───────── 시트 읽기/쓰기 ───────── */
 
 function config_() {
@@ -248,7 +267,8 @@ function config_() {
     duration: Number(m['개인 제한시간(분)'] || 0),
     grace: Number(m['유예(초)'] || 120) * 1000,
     awards: t(m['시상일']),
-    keepDays: Number(m['보관 기간(일)'] || 365)
+    keepDays: Number(m['보관 기간(일)'] || 365),
+    admins: String(m['관리자 이메일'] || '').toLowerCase().split(/[,\s]+/).filter(Boolean)
   };
 }
 
@@ -391,13 +411,15 @@ function setup() {
     ['개인 제한시간(분)', 0, '0이면 시험 종료 시각까지. 예: 240이면 처음 들어온 때부터 4시간'],
     ['유예(초)', 120, '마감 직후 네트워크 지연을 봐주는 시간'],
     ['시상일', '2027-02-17T00:00:00+09:00', '자동 파기 기준일'],
-    ['보관 기간(일)', 365, '시상일로부터 이 기간이 지나면 응시자·답안·기록을 자동으로 지움']
+    ['보관 기간(일)', 365, '시상일로부터 이 기간이 지나면 응시자·답안·기록을 자동으로 지움'],
+    ['관리자 이메일', '', '쉼표로 여러 개. 이 계정은 기간과 관계없이 신청·응시 테스트를 할 수 있고 /admin/ 현황을 볼 수 있음']
   ]);
   // 예전 버전으로 만든 설정 탭에 새 항목 보충
   const cs = ss.getSheetByName(SHEET.CONFIG);
   const have = cs.getDataRange().getValues().map(r => String(r[0]).trim());
   [['시상일', '2027-02-17T00:00:00+09:00', '자동 파기 기준일'],
-   ['보관 기간(일)', 365, '시상일로부터 이 기간이 지나면 응시자·답안·기록을 자동으로 지움']]
+   ['보관 기간(일)', 365, '시상일로부터 이 기간이 지나면 응시자·답안·기록을 자동으로 지움'],
+   ['관리자 이메일', '', '쉼표로 여러 개. 이 계정은 기간과 관계없이 신청·응시 테스트를 할 수 있고 /admin/ 현황을 볼 수 있음']]
     .forEach(r => { if (have.indexOf(r[0]) < 0) cs.appendRow(r); });
   installPurgeTrigger_();
   mk(SHEET.PEOPLE, [PEOPLE_HEAD]);

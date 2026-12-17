@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta name="robots" content="noindex"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>관리자 · SLO</title>
+<meta name="description" content="스텔로 언어학 올림피아드(SLO) 공식 사이트 — 대회 안내, 연습문제, 기출문제, 역대 수상자, 통계, 상장 진위 확인">
+<meta property="og:title" content="관리자 · SLO"><meta property="og:image" content="../assets/img/bg-wide.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="../assets/img/favicon-16.png"><link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/site.css">
+</head><body data-root="../" data-page="admin">
+<div class="wrap page-head"><div class="eyebrow">Admin</div><h1>관리자 현황</h1><p id="sub">관리자 계정으로 로그인하십시오.</p></div>
+<section style="padding-top:28px"><div class="wrap" id="main"></div></section>
+<script src="../assets/data.js"></script><script src="../assets/site.js"></script><script src="../assets/auth.js"></script>
+<script>
+(() => {
+const A = SLOAuth;
+const t = v => v ? new Date(v).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+function login(msg) {
+  main.innerHTML = '<div class="card login"><div id="gbtn" style="min-height:44px"></div><div class="err" id="err">' + esc(msg || '') + '</div></div>';
+  A.signIn(document.getElementById('gbtn'), () => load(), m => document.getElementById('err').textContent = m);
+}
+async function load() {
+  main.innerHTML = '<div class="card"><p>불러오는 중…</p></div>';
+  const r = await A.authed('admin');
+  if (!r.ok) return r.error === 'session' ? login() : (main.innerHTML = emptyBox(A.ERR[r.error] || '불러오지 못했습니다.', ''));
+  const P = r.people, c = r.config;
+  const n = f => P.filter(f).length;
+  sub.textContent = c.title + ' · ' + t(r.now) + ' 기준';
+  const k = (l, v) => '<div class="kpi"><div class="l">' + l + '</div><div class="v">' + v + '</div></div>';
+  main.innerHTML =
+    '<div class="kpis">' + k('신청', n(p => p.state !== '취소')) + k('취소', n(p => p.state === '취소')) + k('14세 미만', n(p => p.under14)) +
+    k('응시 시작', n(p => p.first)) + k('최종 제출', n(p => p.final)) + '</div>' +
+    '<div class="card"><h3>일정</h3><dl class="info"><dt>신청</dt><dd>' + t(c.regStart) + ' – ' + t(c.regEnd) + '</dd><dt>시험</dt><dd>' + t(c.start) + ' – ' + t(c.end) + '</dd><dt>시상</dt><dd>' + t(c.awards) + '</dd></dl></div>' +
+    '<div class="card" style="margin-top:14px"><h3>문제 (' + r.problems.length + ')</h3><table class="tbl"><tr><th>번호</th><th>제목</th><th>배점</th><th>소문항</th><th>이미지</th></tr>' +
+    r.problems.map(p => '<tr><td>' + esc(p.no) + '</td><td>' + esc(p.title) + '</td><td>' + p.points + '</td><td>' + esc(p.parts.join(', ') || '-') + '</td><td>' + p.pages + '장</td></tr>').join('') + '</table>' +
+    '<p class="muted" style="font-size:13px">관리자 계정은 시험 시간 전에도 <a href="../exam/">응시 페이지</a>에서 문제와 답안 저장을 시험해 볼 수 있습니다.</p></div>' +
+    '<div class="card" style="margin-top:14px;overflow-x:auto"><h3>신청자 (' + P.length + ')</h3><table class="tbl"><tr><th>번호</th><th>이름</th><th>닉네임</th><th>학년</th><th>공개</th><th>14세↓</th><th>상태</th><th>신청</th><th>첫 접속</th><th>마지막 저장</th><th>제출</th></tr>' +
+    P.map(p => '<tr><td>' + esc(p.no) + '</td><td>' + esc(p.name) + '</td><td>' + esc(p.nick) + '</td><td>' + esc(p.grade) + '</td><td>' + esc(p.publish) + '</td><td>' + (p.under14 ? '예' : '') + '</td><td>' + esc(p.state) + '</td><td>' + t(p.at) + '</td><td>' + t(p.first) + '</td><td>' + t(p.last) + '</td><td>' + (p.final ? '✓ ' + t(p.final) : '') + '</td></tr>').join('') +
+    '</table><p class="muted" style="font-size:13px">수정·취소·답안 확인은 운영 시트에서 합니다.</p></div>';
+}
+A.get() ? load() : login();
+})();
+</script></body></html>

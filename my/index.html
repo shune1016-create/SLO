@@ -28,14 +28,14 @@ function showLogin(msg) {
 }
 
 function head() {
-  return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap"><span class="pill">${esc(M.email)}</span>
+  return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap"><span class="pill">${esc(M.email)}</span>${M.admin ? '<a class="pill gold" href="../admin/" style="text-decoration:none">관리자 · 현황 보기</a>' : ''}
     <button class="btn" id="out" style="padding:6px 12px;font-size:13px;margin-left:auto">로그아웃</button></div>`;
 }
 function bindOut() { document.getElementById('out').onclick = () => { A.signOut(); location.reload(); }; }
 
 function render(r) {
   M = r;
-  if (!r.me) return r.regState === 'open' ? form() : notRegistered();
+  if (!r.me) return (r.regState === 'open' || r.admin) ? form() : notRegistered();
   const p = r.me, now = r.now;
   const exam = now < r.start ? `시험은 ${ms(r.start)}에 시작됩니다 (D-${Math.ceil((r.start - now) / 864e5)}).`
     : now <= r.end ? '지금 응시할 수 있습니다.' : '시험이 종료되었습니다.';
@@ -55,8 +55,8 @@ function render(r) {
   <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
     <div><h3 style="margin:0">응시</h3><p style="margin:2px 0 0">${exam}</p></div>
     <div class="btns" style="margin:0 0 0 auto">
-      ${now >= r.start && now <= r.end ? '<a class="btn primary" href="../exam/">응시하러 가기</a>' : ''}
-      ${r.regState === 'open' ? '<button class="btn" id="edit">신청 정보 고치기</button>' : ''}
+      ${(now >= r.start && now <= r.end) || r.admin ? '<a class="btn primary" href="../exam/">' + (r.admin && !(now >= r.start && now <= r.end) ? '응시 테스트' : '응시하러 가기') + '</a>' : ''}
+      ${r.regState === 'open' || r.admin ? '<button class="btn" id="edit">신청 정보 고치기</button>' : ''}
     </div></div>`;
   bindOut();
   const e = document.getElementById('edit'); if (e) e.onclick = () => form(p);
@@ -102,7 +102,7 @@ function form(p) {
       under14: f.under14.checked, guardian: f.guardian.checked, consent: f.consent.checked } });
     b.disabled = false; b.textContent = p.no ? '저장' : '신청하기';
     if (!r.ok) { if (r.error === 'session') return showLogin(A.ERR.session); document.getElementById('err').textContent = A.ERR[r.error] || '오류가 발생했습니다. 잠시 뒤 다시 시도해 주십시오.'; return; }
-    render(Object.assign(r, { email: M.email }));
+    render(Object.assign(r, { email: M.email, admin: M.admin || r.admin }));
   };
 }
 

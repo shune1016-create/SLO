@@ -51,7 +51,7 @@ function setLocal(o) { localStorage.setItem(LS + S.id, JSON.stringify(o)); }
 function open() {
   $('login').style.display = 'none';
   $('sub').textContent = S.name ? `${S.name} 님, 행운을 빕니다.` : '행운을 빕니다.';
-  $('who').textContent = '수험번호 ' + S.no;
+  $('who').textContent = '수험번호 ' + S.no + (S.admin ? ' · 관리자 테스트' : '');
   $('bar').classList.add('on');
   // 서버 답 + 이 기기 답 합치기 (이 기기 쪽이 더 최신일 수 있음)
   const loc = local(), ans = Object.assign({}, S.answers || {}, loc.answers || {});
