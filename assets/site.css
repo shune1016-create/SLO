@@ -189,3 +189,6 @@ button.btn{cursor:pointer;font-family:inherit;color:inherit}
 .ticket .big{font-size:64px;font-weight:700;letter-spacing:4px;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
 dl.info{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0;font-size:15px}
 dl.info dt{color:var(--faint)}dl.info dd{margin:0}
+
+.policy h3{margin-top:22px}.policy p{color:var(--dim)}
+footer a{color:inherit}
