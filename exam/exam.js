@@ -80,7 +80,7 @@ function open() {
       <div class="ph"><h3>문제 #${esc(p.no)}${p.title ? '. ' + esc(p.title) : ''}</h3><span class="pill gold">${p.points}점</span></div>
       ${p.note ? `<p class="muted">${esc(p.note)}</p>` : ''}
       <div class="pages">${Array.from({ length: p.pages }, (_, i) => `<div class="loading" id="pg${p.no}_${i}">문제 불러오는 중…</div>`).join('')}</div>
-      ${parts.map(x => `<div class="ans"><label>${x ? `(${esc(x)})` : '답'}</label>
+      ${parts.map(x => `<div class="ans"><div class="ans-h"><label>${x ? `(${esc(x)})` : '답'}</label><button type="button" class="cp-open-btn" title="특수 문자 입력기 열기">특수 문자</button></div>
         <div class="box" contenteditable="plaintext-only" spellcheck="false" data-k="${esc(key(p, x))}" data-ph="여기에 답과 풀이를 쓰십시오"></div></div>`).join('')}
     </div></div>`;
   }).join('');
@@ -88,6 +88,7 @@ function open() {
     if (b.contentEditable !== 'plaintext-only') b.contentEditable = 'true';
     b.textContent = ans[b.dataset.k] || '';
     b.addEventListener('input', onEdit);
+    b.closest('.ans').querySelector('.cp-open-btn').addEventListener('click', () => window.CharPad && CharPad.toggle(b));
     b.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData || window.clipboardData).getData('text')); });
   });
   requestAnimationFrame(() => setTimeout(() => document.querySelectorAll('.prob.locked').forEach((el, i) => setTimeout(() => el.classList.remove('locked'), i * 120)), 60));
