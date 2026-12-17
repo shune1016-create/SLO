@@ -5,7 +5,7 @@
 window.SLO = {
   cafeUrl: "",          // 스텔로 네이버 카페 주소 (비어 있으면 버튼이 꺼짐)
   contact: "",          // 문의처 (선택)
-  privacyContact: "",   // 개인정보 문의 이메일 (개인정보처리방침에 표시)
+  privacyContact: "wowtow12@gmail.com",   // 개인정보 문의 이메일 (개인정보처리방침에 표시)
   api: "",              // 신청·응시 서버(Apps Script 웹 앱) 주소: https://script.google.com/macros/s/.../exec
   googleClientId: "",   // 구글 로그인 클라이언트 ID: ....apps.googleusercontent.com
 
