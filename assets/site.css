@@ -199,8 +199,11 @@ dl.info dt{color:var(--faint)}dl.info dd{margin:0}
 .pages img{display:block;width:100%;border-radius:8px;background:#fff;margin-bottom:10px;border:1px solid var(--line)}
 .pages .loading{height:220px;border-radius:8px;background:var(--s2);display:flex;align-items:center;justify-content:center;color:var(--faint);margin-bottom:10px;font-size:13.5px}
 .ans{margin-top:14px}
-.ans label{display:block;font-size:13px;font-weight:600;color:var(--dim);margin-bottom:6px}
-.box{min-height:96px;padding:12px 14px;border-radius:var(--r-btn);border:1px solid var(--line2);background:var(--bg);color:var(--text);font:400 15.5px/1.75 'Noto Serif KR',serif;white-space:pre-wrap;word-break:break-word;outline:none;transition:border-color .12s}
+.ans-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ans label{font-size:13px;font-weight:600;color:var(--dim)}
+.cp-open-btn{font-family:inherit;font-size:12px;font-weight:500;color:var(--faint);background:none;border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer}
+.cp-open-btn:hover{color:var(--text);border-color:var(--line2)}
+.box{min-height:96px;padding:12px 14px;border-radius:var(--r-btn);border:1px solid var(--line2);background:var(--bg);color:var(--text);font:400 15.5px/1.75 'Noto Serif KR','Charis SIL','Doulos SIL','Gentium Plus','Noto Serif','DejaVu Serif','Times New Roman',serif;white-space:pre-wrap;word-break:break-word;outline:none;transition:border-color .12s}
 .box:focus{border-color:var(--accent)}
 .box[contenteditable=false]{opacity:.6}
 .box:empty::before{content:attr(data-ph);color:var(--faint)}
@@ -233,3 +236,20 @@ dl.info dt{color:var(--faint)}dl.info dd{margin:0}
 .pcard:hover .pthumb{opacity:.95;transform:translateY(-4px)}
 @media(max-width:600px){.pthumb{width:62%;right:-50px;opacity:.32}}
 @media(min-width:601px){.pcard>p{max-width:62%}}
+/* 특수 문자 입력기 */
+.charpad{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(14,13,18,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line2);padding:8px max(12px,calc((100vw - 1040px)/2)) 10px;transform:translateY(110%);transition:transform .18s ease;user-select:none;-webkit-user-select:none}
+.charpad.on{transform:none}
+body.cp-open{padding-bottom:230px}
+.cp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.cp-tabs{display:flex;gap:4px;overflow-x:auto}
+.cp-tabs button,.cp-x{font:500 13px 'Pretendard Variable',Pretendard,sans-serif;color:var(--dim);background:none;border:1px solid transparent;border-radius:6px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+.cp-tabs button.on{color:var(--text);background:var(--s3);border-color:var(--line2)}
+.cp-x{padding:5px 9px}
+.cp-x:hover,.cp-tabs button:hover{color:var(--text)}
+.cp-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;max-height:132px;overflow-y:auto;overscroll-behavior:contain}
+.cp-keys .k{height:36px;font:400 18px/1 'Charis SIL','Doulos SIL','Gentium Plus','Noto Serif','DejaVu Serif','Times New Roman',serif;color:var(--text);background:var(--s2);border:1px solid var(--line);border-radius:6px;cursor:pointer;padding:0;touch-action:manipulation}
+.cp-keys .k:hover{background:var(--s3);border-color:var(--line2)}
+.cp-keys .k:active{background:var(--accent);color:#08070b}
+.cp-tip{font-size:12px;color:var(--faint);margin-top:6px}
+@media(max-width:600px){.cp-keys{grid-template-columns:repeat(auto-fill,minmax(34px,1fr));max-height:118px}.cp-keys .k{height:34px;font-size:17px}.cp-tip{display:none}body.cp-open{padding-bottom:200px}}
+.cp-keys .k.m{color:var(--accent);font-size:19px}
