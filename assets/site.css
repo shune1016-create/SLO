@@ -285,7 +285,7 @@ html.motion .hero~*{animation:m-rise .7s 1.25s ease-out both}
 .trailer:hover .play{transform:scale(1.08);background:rgba(8,7,11,.75)}
 .trailer .tl{position:absolute;left:14px;bottom:11px;font:300 11px Paperlogy,sans-serif;letter-spacing:.35em;color:rgba(255,255,255,.8)}
 @media(max-width:1100px){.trailer-wrap{width:min(380px,100%)}}
-@media(max-width:960px){.hero .wrap{grid-template-columns:auto 1fr}.trailer-wrap{grid-column:1/-1;justify-self:center;width:min(560px,100%);perspective:900px}.trailer{transform:rotateX(10deg);transform-origin:50% 100%}.trailer-wrap:hover .trailer{transform:rotateX(3deg)}}
+@media(max-width:960px){.hero .wrap{grid-template-columns:auto 1fr}.trailer-wrap{grid-column:1/-1;justify-self:center;width:min(560px,100%);perspective:700px}.trailer{transform:rotateX(28deg);transform-origin:50% 100%}.trailer-wrap:hover .trailer{transform:rotateX(12deg)}}
 @media(max-width:760px){.trailer-wrap{margin-top:8px}}
 html.motion .trailer-wrap{animation:m-fade .9s .7s ease-out both}
 @media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
