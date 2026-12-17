@@ -11,14 +11,14 @@ const hms = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); retur
 
 // 로그인 전: 잠긴 문제 자리
 const c0 = SLO.contests[0];
-if (c0.examMinutes) { const e = new Date(c0.contest[1] + 'T' + (c0.examHours || ['', '22:00'])[1] + ':00+09:00'); $('timeRule').textContent = `시험 기간 안에 원하는 때 시작하면, 시작한 순간부터 ${c0.examMinutes / 60}시간 동안 응시할 수 있습니다. 시험 종료 시각을 넘길 수는 없으므로, ${c0.examMinutes / 60}시간을 모두 쓰려면 늦어도 ${kst(e.getTime() - c0.examMinutes * 60000)}까지 시작해야 합니다.`; }
+if (c0.examMinutes) $('timeRule').textContent = `응시 시작 가능 시간 안에 원하는 때 "시작하기"를 누르면, 그때부터 ${c0.examMinutes / 60}시간 동안 응시할 수 있습니다. 시작 가능 시간이 끝나도, 이미 시작했다면 ${c0.examMinutes / 60}시간을 모두 쓸 수 있습니다.`;
 $('ttl').textContent = c0.name + ' 응시';
 $('probs').innerHTML = Array.from({ length: c0.problemCount || 6 }, (_, i) =>
   `<div class="card prob locked"><div class="body"><div class="ph"><h3>문제 #${i + 1}</h3></div><div class="fake"></div></div></div>`).join('');
 A.call('status').then(r => {
   if (!r.ok) { if (r.error === 'no_api') $('window').textContent = ERR.no_api; return; }
   skew = r.now - Date.now();
-  $('window').textContent = `시험 시간: ${kst(r.start)} ~ ${kst(r.end)}`;
+  $('window').textContent = `응시 시작 가능: ${kst(r.start)} ~ ${kst(r.end)}`;
 });
 
 // 로그인돼 있으면 바로 입장 시도, 아니면 구글 로그인 버튼
@@ -36,12 +36,11 @@ async function enter(confirmed) {
     const m = await A.authed('me');
     if (m.ok && m.me && m.me.started === false && m.now >= m.start && m.now <= m.end) {
       const mins = m.duration || c0.examMinutes || 0;
-      const left = Math.floor((m.end - m.now) / 60000);
       $('login').style.display = ''; $('gbtn').innerHTML = '';
       $('err').innerHTML = '';
       $('login').querySelector('h3').textContent = '응시 시작';
       $('login').querySelector('p').innerHTML = mins
-        ? `"시작하기"를 누르면 <b>${mins / 60 >= 1 && mins % 60 === 0 ? mins / 60 + '시간' : mins + '분'}</b> 타이머가 시작되며, 멈추거나 되돌릴 수 없습니다.` + (left < mins ? ` 시험 종료(${kst(m.end)})까지 ${left}분밖에 남지 않아, 종료 시각에 마감됩니다.` : '')
+        ? `"시작하기"를 누르면 <b>${mins / 60 >= 1 && mins % 60 === 0 ? mins / 60 + '시간' : mins + '분'}</b> 타이머가 시작되며, 멈추거나 되돌릴 수 없습니다.`
         : '"시작하기"를 누르면 문제가 열립니다.';
       $('gbtn').innerHTML = '<button class="btn primary" id="startBtn">시작하기</button>';
       $('startBtn').onclick = () => enter(true);

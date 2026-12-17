@@ -8,7 +8,7 @@
  * 설치 방법은 SETUP.md 를 보세요.
  */
 
-const VERSION = '2026-12-17-timer';
+const VERSION = '2026-12-17-window';
 const SHEET = { CONFIG: '설정', PEOPLE: '응시자', PROBLEMS: '문제', ANSWERS: '답안', LOG: '기록' };
 const SESSION_HOURS = 12;
 const MAX_ANSWER_CHARS = 20000;
@@ -161,7 +161,8 @@ function exam_(req) {
   const c = config_();
   const now = Date.now();
   if (!w.admin && now < c.start) return { ok: false, error: 'not_started', start: c.start, now: now };
-  if (!p.first && now <= c.end) { p.first = now; setPerson_(p.row, { '첫 접속': new Date(now) }); }
+  if (!p.first && now > c.end && !w.admin) return { ok: false, error: 'window_closed', end: c.end };
+  if (!p.first) { p.first = now; setPerson_(p.row, { '첫 접속': new Date(now) }); }
   const deadline = w.admin ? Math.max(deadline_(c, p), now + 3 * 3600e3) : deadline_(c, p);
   return {
     ok: true, now: now, start: c.start, end: c.end, deadline: deadline, admin: w.admin,
@@ -274,7 +275,8 @@ function config_() {
 }
 
 function deadline_(c, p) {
-  if (c.duration > 0 && p.first) return Math.min(c.end, p.first + c.duration * 60000);
+  // 시작 가능 기간 안에 시작했으면 기간이 끝나도 개인 제한시간을 다 씀
+  if (c.duration > 0 && p.first) return p.first + c.duration * 60000;
   return c.end;
 }
 
@@ -407,9 +409,9 @@ function setup() {
     ['구글 클라이언트 ID', '', 'SETUP.md 2단계에서 만든 OAuth 클라이언트 ID'],
     ['신청 시작', '2027-01-04T00:00:00+09:00', ''],
     ['신청 마감', '2027-01-31T23:59:59+09:00', ''],
-    ['시험 시작', '2027-02-13T10:00:00+09:00', '이 시각 전에는 문제가 열리지 않음'],
-    ['시험 종료', '2027-02-14T22:00:00+09:00', '이 시각이 지나면 저장 불가'],
-    ['개인 제한시간(분)', 0, '0이면 시험 종료 시각까지. 예: 240이면 처음 들어온 때부터 4시간'],
+    ['시험 시작', '2027-02-13T00:00:00+09:00', '이 시각부터 응시를 시작할 수 있음'],
+    ['시험 종료', '2027-02-14T00:00:00+09:00', '이 시각 이후에는 새로 시작할 수 없음 (이미 시작한 사람은 개인 제한시간까지 응시)'],
+    ['개인 제한시간(분)', 180, '시작한 때부터 이 시간 동안 응시. 0이면 시험 종료 시각까지'],
     ['유예(초)', 120, '마감 직후 네트워크 지연을 봐주는 시간'],
     ['시상일', '2027-02-17T00:00:00+09:00', '자동 파기 기준일'],
     ['보관 기간(일)', 365, '시상일로부터 이 기간이 지나면 응시자·답안·기록을 자동으로 지움'],
