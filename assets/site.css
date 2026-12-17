@@ -253,3 +253,21 @@ body.cp-open{padding-bottom:230px}
 .cp-tip{font-size:12px;color:var(--faint);margin-top:6px}
 @media(max-width:600px){.cp-keys{grid-template-columns:repeat(auto-fill,minmax(34px,1fr));max-height:118px}.cp-keys .k{height:34px;font-size:17px}.cp-tip{display:none}body.cp-open{padding-bottom:200px}}
 .cp-keys .k.m{color:var(--accent);font-size:19px}
+/* 홈 입장 모션 (html.motion일 때만; 푸터에서 끌 수 있음) */
+.motion-tg{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2)}
+.motion-tg:hover{color:var(--text)}
+.hero::before{content:"";position:absolute;inset:0;background:var(--bg);opacity:0;pointer-events:none;z-index:0}
+html.motion .hero::before{animation:m-bg 1.1s ease-out both}
+html.motion .hero .logo{animation:m-fade .9s .15s ease-out both}
+html.motion .hero h1{animation:m-fade .9s .25s ease-out both}
+html.motion .hero .ko{animation:m-fade .9s .4s ease-out both}
+html.motion .hero .eyebrow{animation:m-spread 1.2s .1s cubic-bezier(.2,.7,.2,1) both}
+html.motion .hero .btns>*{animation:m-drop .7s ease-out both}
+html.motion .hero .btns>*:nth-child(1){animation-delay:.55s}
+html.motion .hero .btns>*:nth-child(2){animation-delay:.68s}
+@keyframes m-bg{from{opacity:1}to{opacity:0}}
+@keyframes m-fade{from{opacity:0}to{opacity:1}}
+@keyframes m-spread{from{opacity:0;letter-spacing:0;transform:translateX(var(--sdx,0px));filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+@keyframes m-drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+html.motion .hero~*{animation:m-rise .7s 1.25s ease-out both}
+@keyframes m-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}

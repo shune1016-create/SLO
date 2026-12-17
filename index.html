@@ -6,6 +6,7 @@
 <meta property="og:title" content="SLO · 스텔로 언어학 올림피아드"><meta property="og:image" content="./assets/img/bg-wide.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="./assets/img/favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="./assets/img/favicon-16.png"><link rel="apple-touch-icon" href="./assets/img/apple-touch-icon.png">
 <link rel="stylesheet" href="./assets/site.css">
+<script>try{var m=localStorage.getItem('slo-motion');if(m==='on'||(m!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('motion')}catch(e){}</script>
 </head><body data-root="./" data-page="">
 <div class="hero"><div class="wrap">
   <img class="logo" src="assets/img/slo_logo_white.png" alt="SLO 로고">
@@ -59,4 +60,9 @@ const b = [];
 b.push(SLO.cafeUrl ? `<a class="btn" href="${esc(SLO.cafeUrl)}">스텔로 네이버 카페</a>` : "");
 b.push(`<a class="btn" href="practice/">연습문제 풀어 보기</a>`);
 document.getElementById("hbtns").innerHTML = b.join("");
+// 영문 부제가 가운데에서 양옆으로 펼쳐지도록: 왼쪽 정렬일 때 시작 위치를 반만큼 밀어 둠
+(() => { const e = document.querySelector(".hero .eyebrow"); if (!e || getComputedStyle(e).textAlign === "center") return;
+  const r = document.createRange(); r.selectNodeContents(e); e.style.animation = "none"; const w1 = r.getBoundingClientRect().width;
+  e.style.letterSpacing = "0"; const w0 = r.getBoundingClientRect().width; e.style.letterSpacing = ""; e.style.animation = "";
+  e.style.setProperty("--sdx", ((w1 - w0) / 2) + "px"); })();
 </script></body></html>

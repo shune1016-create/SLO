@@ -19,8 +19,14 @@ nav.querySelector(".burger").onclick = () => nav.querySelector(".menu").classLis
 const f = document.createElement("footer");
 f.innerHTML = `<div class="wrap"><img src="${R}assets/img/slo_logo_white.png" alt="">
   <div>스텔로 언어학 올림피아드 · Stelo Linguistics Olympiad<br>개인 주최 대회 · 주최 먀아 · 스텔로 커뮤니티 공식 행사가 아닙니다</div>
-  <div class="r"><a href="${R}terms/">이용약관</a> · <a href="${R}privacy/">개인정보처리방침</a> · © ${new Date().getFullYear()} SLO</div></div>`;
+  <div class="r"><button type="button" class="motion-tg"></button> · <a href="${R}terms/">이용약관</a> · <a href="${R}privacy/">개인정보처리방침</a> · © ${new Date().getFullYear()} SLO</div></div>`;
 document.body.append(f);
+// 움직임 효과 설정 (홈 입장 모션). 기본: 켜짐, 단 기기에서 '동작 줄이기'를 쓰면 꺼짐
+const motionOn = () => { const m = localStorage.getItem("slo-motion"); return m === "on" || (m !== "off" && !matchMedia("(prefers-reduced-motion: reduce)").matches); };
+const mtg = f.querySelector(".motion-tg");
+const mlabel = () => mtg.textContent = motionOn() ? "움직임 효과 끄기" : "움직임 효과 켜기";
+mlabel();
+mtg.onclick = () => { localStorage.setItem("slo-motion", motionOn() ? "off" : "on"); document.documentElement.classList.toggle("motion", motionOn()); mlabel(); };
 
 // helpers
 const D = s => new Date(s + "T00:00:00+09:00");
