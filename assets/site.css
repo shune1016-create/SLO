@@ -14,7 +14,7 @@
   --text:#f4f3f7; --dim:#a6a2b3; --faint:#6e6a7c;
   --accent:#b4a0f0;        /* 포스터 보라 계열: 포커스·작은 강조 */
   --accent-ink:#fff;
-  --tex:url(img/texture.jpg) 50% 50%/cover;  /* 포스터 질감: CTA·뱃지 채움 */
+  --tex:url(img/texture.jpg) var(--tx,50%) var(--ty,50%)/900px auto;  /* 포스터 질감. 위치(--tx,--ty)는 요소마다 site.js가 다르게 줌 */
   --violet:#a99bdc;        /* 보조: 작은 라벨에만 */
   --ok:#7fd1a0; --bad:#f08a8a; --warn:#f0b46b;
   --gold-t:#d9c98f;--silver-t:#cfd4de;--bronze-t:#d0996e;--hm-t:#aaa3c8;
@@ -208,3 +208,18 @@ dl.info dt{color:var(--faint)}dl.info dd{margin:0}
 .modal.on{display:flex}
 .modal .card{max-width:420px;width:100%;background:var(--s2)}
 .done{border-color:rgba(127,209,160,.35)}
+
+/* ── 미리보기 3칸 (Linear식) ── */
+.feat{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;background:var(--s1)}
+@media(max-width:860px){.feat{grid-template-columns:1fr}}
+.fc{display:flex;flex-direction:column;text-decoration:none;border-left:1px solid var(--line);transition:background .15s}
+.fc:first-child{border-left:0}
+@media(max-width:860px){.fc{border-left:0;border-top:1px solid var(--line)}.fc:first-child{border-top:0}}
+.fc:hover{background:var(--s2)}
+.fc .pv{aspect-ratio:720/440;background:center/cover no-repeat;opacity:.9;transition:opacity .2s,transform .4s}
+.fc:hover .pv{opacity:1}
+.fc .cap{display:flex;align-items:flex-end;gap:16px;padding:4px 26px 26px}
+.fc .cap p{margin:0;font-size:17px;line-height:1.5;color:var(--dim);letter-spacing:-.015em}
+.fc .cap b{color:var(--text);font-weight:600}
+.fc .arr{flex:none;margin-left:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:15px;transition:.15s}
+.fc:hover .arr{color:var(--text);border-color:rgba(255,255,255,.3)}
