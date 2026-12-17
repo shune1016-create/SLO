@@ -223,3 +223,13 @@ dl.info dt{color:var(--faint)}dl.info dd{margin:0}
 .fc .cap b{color:var(--text);font-weight:600}
 .fc .arr{flex:none;margin-left:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:15px;transition:.15s}
 .fc:hover .arr{color:var(--text);border-color:rgba(255,255,255,.3)}
+/* 연습문제 카드: 오른쪽 문제지 미리보기, 왼쪽으로 페이드 */
+.pcard{position:relative;overflow:hidden}
+.pcard>*:not(.pthumb){position:relative;z-index:1}
+.pthumb{position:absolute;top:14px;right:-40px;bottom:0;width:52%;background:no-repeat left top/100% auto;opacity:.8;filter:grayscale(1);
+  -webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.5) 30%,#000 60%),linear-gradient(to bottom,#000 45%,transparent 92%);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.5) 30%,#000 60%),linear-gradient(to bottom,#000 45%,transparent 92%);mask-composite:intersect;
+  transition:opacity .2s,transform .3s}
+.pcard:hover .pthumb{opacity:.95;transform:translateY(-4px)}
+@media(max-width:600px){.pthumb{width:62%;right:-50px;opacity:.32}}
+@media(min-width:601px){.pcard>p{max-width:62%}}
