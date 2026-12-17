@@ -8,6 +8,7 @@
  * 설치 방법은 SETUP.md 를 보세요.
  */
 
+const VERSION = '2026-12-17-admin';
 const SHEET = { CONFIG: '설정', PEOPLE: '응시자', PROBLEMS: '문제', ANSWERS: '답안', LOG: '기록' };
 const SESSION_HOURS = 12;
 const MAX_ANSWER_CHARS = 20000;
@@ -17,7 +18,7 @@ const PUBLISH = ['이름 공개', '닉네임만', '비공개'];
 /* ───────── 진입점 ───────── */
 
 function doGet() {
-  return json_({ ok: true, service: 'SLO', now: Date.now() });
+  return json_({ ok: true, service: 'SLO', version: VERSION, now: Date.now() });
 }
 
 function doPost(e) {
