@@ -85,8 +85,8 @@ function form(p) {
     <div class="consent"><b>개인정보 수집·이용 안내</b><br>
       수집 항목: 구글 계정 이메일, 상장용 이름, 카페 닉네임, 학년<br>
       목적: 본인 확인, 응시, 결과 안내, 상장 발급 · 보관: 대회가 끝난 뒤 정해진 기간까지<br>
-      동의를 거부할 수 있으나, 동의하지 않으면 참가할 수 없습니다. 자세한 내용은 <a href="../privacy/" target="_blank">개인정보처리방침</a>을 참고하십시오.</div>
-    <label class="chk"><input type="checkbox" name="consent"${p.no ? ' checked' : ''}> 위 내용에 동의합니다 *</label>
+      동의를 거부할 수 있으나, 동의하지 않으면 참가할 수 없습니다. 자세한 내용은 <a href="../privacy/" target="_blank">개인정보처리방침</a>과 <a href="../terms/" target="_blank">이용약관</a>을 참고하십시오.</div>
+    <label class="chk"><input type="checkbox" name="consent"${p.no ? ' checked' : ''}> 위 내용과 이용약관에 동의합니다 *</label>
     <div class="btns" style="margin-top:4px"><button class="btn primary" id="sb">${p.no ? '저장' : '신청하기'}</button>${p.no ? '<button type="button" class="btn" id="cancel">취소</button>' : ''}</div>
     <div class="err" id="err"></div>
   </form></div>`;
