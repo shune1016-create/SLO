@@ -50,6 +50,12 @@ window.timeline = c => {
   }).join("");
 };
 window.regState = c => { const t = today(); if (t < D(c.registration[0])) return "before"; if (t >= new Date(D(c.registration[1]).getTime()+864e5)) return "closed"; return "open"; };
+// 포스터 질감 요소마다 다른 부분을 쓰도록 위치를 흩어 줌 (글자로 정해지는 고정값)
+window.scatterTexture = () => document.querySelectorAll('.btn.primary,.menu a.me,.step .badge,.step.now,.ticket .big').forEach(el => {
+  let h = 0; for (const ch of (el.textContent || '') + el.className) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  el.style.setProperty('--tx', (h % 100) + '%'); el.style.setProperty('--ty', ((h >> 8) % 100) + '%');
+});
+setTimeout(scatterTexture, 0); new MutationObserver(() => scatterTexture()).observe(document.body, { childList: true, subtree: true });
 window.emptyBox = (title, sub) => `<div class="empty"><b>${title}</b>${sub||""}</div>`;
 window.tierOrder = ["대상","금상","은상","동상","장려상"];
 })();
