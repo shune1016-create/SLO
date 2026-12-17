@@ -14,7 +14,7 @@
   --text:#f4f3f7; --dim:#a6a2b3; --faint:#6e6a7c;
   --accent:#b4a0f0;        /* 포스터 보라 계열: 포커스·작은 강조 */
   --accent-ink:#fff;
-  --tex:url(img/texture.jpg) var(--tx,50%) var(--ty,50%)/900px auto;  /* 포스터 질감. 위치(--tx,--ty)는 요소마다 site.js가 다르게 줌 */
+  --tex:url(img/texture.jpg) var(--tx,50%) var(--ty,50%)/900px auto;  /* 배경 질감(글자 없는 보라 배경). 위치(--tx,--ty)는 요소마다 site.js가 다르게 줌 */
   --violet:#a99bdc;        /* 보조: 작은 라벨에만 */
   --ok:#7fd1a0; --bad:#f08a8a; --warn:#f0b46b;
   --gold-t:#d9c98f;--silver-t:#cfd4de;--bronze-t:#d0996e;--hm-t:#aaa3c8;
