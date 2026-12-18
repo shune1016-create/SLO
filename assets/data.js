@@ -60,5 +60,6 @@ window.SLO = {
     { title: "#3 조지아 문자", area: "문자", level: "★★", problem: "files/practice/georgian.pdf", thumb: "assets/img/practice/georgian.png", solution: "files/practice/georgian-sol.pdf", note: "나라 이름으로 낯선 문자를 해독해 보십시오." },
     { title: "#4 웨일스어 자음 변이", area: "음운·형태", level: "★★★", problem: "files/practice/welsh.pdf", thumb: "assets/img/practice/welsh.png", solution: "files/practice/welsh-sol.pdf", note: "‘나의, 너의, 그의, 그녀의’ 뒤에서 첫소리가 바뀝니다." },
     { title: "#5 리스펠로나트 의지와 양태", area: "통사·인공어", level: "★★★★", problem: "files/practice/lisfelonatu.pdf", thumb: "assets/img/practice/lisfelonatu.png", solution: "files/practice/lisfelonatu-sol.pdf", note: "의지가 있었는지에 따라 주어의 모양이 달라지는 인공어입니다." },
+    { title: "#6 타크데어 합성어와 사전 순서", area: "정서법·인공어", level: "★★★★★", problem: "files/practice/takdeor.pdf", solution: "files/practice/takdeor-sol.pdf", note: "합성어 철자를 줄이는 규칙과 낯선 사전 순서를 찾아보세요." },
   ]
 };
