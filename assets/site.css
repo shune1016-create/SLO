@@ -289,3 +289,4 @@ html.motion .hero~*{animation:m-rise .7s 1.25s ease-out both}
 @media(max-width:760px){.trailer-wrap{margin-top:8px}}
 html.motion .trailer-wrap{animation:m-fade .9s .7s ease-out both}
 @media(max-width:760px){.hero .wrap{grid-template-columns:1fr}}
+@media(min-width:601px){.grid.g2>.pcard:last-child:nth-child(odd){grid-column:1/-1}.grid.g2>.pcard:last-child:nth-child(odd) .pthumb{width:26%}.grid.g2>.pcard:last-child:nth-child(odd)>p{max-width:62%}}
